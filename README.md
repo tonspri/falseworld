@@ -49,7 +49,7 @@ Needs app 1.7.4 or newer. It works on a normal player account.
 ## Limits
 
 - Tested in play on renewal. Pre-renewal is allowed but hasn't been played.
-- [Dynamic Item Info](https://github.com/tonspri/dynamic-item-info) restyles some of the same windows. Turn one of the two off.
+- [Dynamic Item Info](https://github.com/tonspri/dynamic-item-info) restyles some of the same windows. From v0.8.1 it steps aside by itself while Falseworld is on. With an older version, update it or turn one of the two off.
 - More in the [guide](mod/README-v0.20.2.md#known-limits).
 
 ## Support
