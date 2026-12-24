@@ -1,0 +1,190 @@
+{
+  "name": "falseworld",
+  "version": "0.20.2",
+  "author": "DaggerHashimoto",
+  "description": "The game's windows in a new charcoal and gold look. Settings, Look offers five more looks: Starlight, White Guild, Traveller's Journal, Valhalla and Classic. A quest tracker with every active quest in full, objectives, kill counts with progress bars, a route button per place and a warp button to the quest's NPC; the route on the ground is an animated arrow that flows toward where you are going; a larger, sharp minimap that follows your screen size; a compact player frame with your character's face, HP, SP, EXP, weight and zeny; round menu buttons; a hotbar of dark tiles with each slot's hotkey; quest details at a click with the quest's iRO Wiki page in a game window; a Status window with a stat radar and a points preview; new character select and create screens; NPC dialogs with the NPC drawn large and its name in a tab; a charcoal Escape menu; warper NPCs as a Traveller Passport of map stamps; NPC name pills; an Edit layout mode with Guild Wars 2, World of Warcraft and Diablo 4 presets and your own saved layouts; the map's name under the minimap; a Gray map; a Commands window with every server command; a ping pill; a movable Cash Shop and DB button; and a charcoal frame on every other window and the chat box.",
+  "requires": {
+    "app": ">=1.7.4",
+    "era": "any"
+  },
+  "settings": [
+    {
+      "key": "tracker",
+      "type": "boolean",
+      "default": true,
+      "label": "New quest tracker",
+      "description": "Every active quest in full with a route button per objective and a warp button to the quest's NPC. Turn off to keep the game's own tracker."
+    },
+    {
+      "key": "quiet_navigation",
+      "type": "boolean",
+      "default": true,
+      "label": "Hide the navigation window during a route",
+      "description": "A route from the tracker keeps the navigation window out of sight, so only the arrows on the ground show. It comes back when the route ends."
+    },
+    {
+      "key": "minimap",
+      "type": "boolean",
+      "default": true,
+      "label": "Larger minimap",
+      "description": "Shows the minimap larger and sharp. Turn off to keep the game's own size."
+    },
+    {
+      "key": "player_frame",
+      "type": "boolean",
+      "default": true,
+      "label": "New player frame and menu buttons",
+      "description": "Your name, job, levels, HP, SP, EXP, weight and zeny in a compact frame at the top left, and the game's menu as round buttons at the bottom right. Turn off to keep the game's own Basic Info window."
+    },
+    {
+      "key": "hotbar",
+      "type": "boolean",
+      "default": true,
+      "label": "New hotbar",
+      "description": "The skill bar at the bottom centre as dark tiles with each slot's hotkey, rows side by side. Drag-drop, hotkeys and cooldowns are the game's own. Turn off to keep the game's own skill bar."
+    },
+    {
+      "key": "movable_buttons",
+      "type": "boolean",
+      "default": true,
+      "label": "Movable Cash Shop and DB buttons",
+      "description": "Drag the Cash Shop button and the In-game Database button anywhere; they stay where you drop them. Until moved, they sit just left of the minimap."
+    },
+    {
+      "key": "windows",
+      "type": "boolean",
+      "default": true,
+      "label": "Charcoal windows",
+      "description": "A charcoal title bar with a gold title and a rounded frame on the game's other windows, and charcoal insides for nearly all of them (Inventory, Equipment, Skills, Storage, Guild, Trade, Mail, shops, options and more). Turn off to keep the game's own."
+    },
+    {
+      "key": "resize",
+      "type": "boolean",
+      "default": true,
+      "label": "Resizable windows",
+      "description": "Drag the corner of Inventory, Storage, Equipment and Skill tree, or the edges of the chat box, to any size (double-click for the normal size). Sizes are kept."
+    },
+    {
+      "key": "chat",
+      "type": "boolean",
+      "default": true,
+      "label": "Charcoal chat box",
+      "description": "The chat box on dark glass with gold tabs. Every tab, filter and command works as before. Turn off to keep the game's own."
+    },
+    {
+      "key": "status_window",
+      "type": "boolean",
+      "default": true,
+      "label": "New Status window",
+      "description": "The Status window (Alt+A) as a charcoal panel: plan your points with + and − and see them on a stat radar before you Save, plus attack, defence and the rest with a tooltip on each. Turn off to keep the game's own."
+    },
+    {
+      "key": "ping",
+      "type": "boolean",
+      "default": true,
+      "label": "Ping at the top",
+      "description": "A small pill at the top centre with your round trip to the server."
+    },
+    {
+      "key": "travel",
+      "type": "boolean",
+      "default": true,
+      "label": "Traveller Passport for warpers",
+      "description": "When an NPC offers a list of places (a Warper, a Kafra, any warper mod), it opens as a passport of map stamps with a preview; pick one and Travel. Turn off to keep the plain list."
+    },
+    {
+      "key": "npc_names",
+      "type": "boolean",
+      "default": true,
+      "label": "NPC name pills",
+      "description": "A small name label over every NPC near you. You can also switch them off in game: Alt+V, NPC name pills."
+    },
+    {
+      "key": "quest_window",
+      "type": "boolean",
+      "default": true,
+      "label": "New Quest window",
+      "description": "Alt+U (or Quests in the menu) opens a Quests window laid out like Settings: what you can take now, rewards to claim, quests by map and place, and your achievements. A map clicked on the World Map opens it too. Needs the quest tracker on. Turn off to keep the game's own quest log."
+    },
+    {
+      "key": "npc_dialog",
+      "type": "boolean",
+      "default": true,
+      "label": "New NPC dialog",
+      "description": "NPC dialogs as a wide box at the bottom with the NPC drawn large at its left, its name in a tab, and Next page (click, Space or Enter). Turn off for the plain charcoal box."
+    },
+    {
+      "key": "char_screens",
+      "type": "boolean",
+      "default": true,
+      "label": "New character select and create",
+      "description": "Character select and create on a light stage with a grid floor and drifting specks: your characters stand on it in two rows, and create shows every class a Novice can become, with its signature skills. Turn off for the game's own screens."
+    },
+    {
+      "key": "map_pings",
+      "type": "boolean",
+      "default": true,
+      "label": "Pings",
+      "description": "Middle click the ground to mark it: a light pillar, a dot on the minimap and a line in chat. Hold the button or drag for the ping wheel (Look here, Danger, Go here, On my way). Only you see your pings."
+    },
+    {
+      "key": "ping_key",
+      "type": "string",
+      "default": "Middle Click",
+      "label": "Ping key",
+      "description": "Middle Click, or a key (for example G) that pings the spot under the mouse."
+    },
+    {
+      "key": "route_color",
+      "type": "string",
+      "default": "#f6e27a",
+      "label": "Route colour",
+      "description": "Colour of the arrows on the ground, as #rrggbb. #f6e27a is the cream yellow of RO Classic Plus."
+    },
+    {
+      "key": "route_opacity",
+      "type": "number",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "label": "Route opacity (%)",
+      "description": "How solid the arrows on the ground are."
+    },
+    {
+      "key": "route_speed",
+      "type": "number",
+      "default": 100,
+      "min": 0,
+      "max": 300,
+      "label": "Route animation speed (%)",
+      "description": "How fast the arrows move toward your goal. 0 keeps them still."
+    },
+    {
+      "key": "route_size",
+      "type": "number",
+      "default": 100,
+      "min": 50,
+      "max": 200,
+      "label": "Route arrow size (%)",
+      "description": "How big each arrow is."
+    },
+    {
+      "key": "route_spacing",
+      "type": "number",
+      "default": 100,
+      "min": 50,
+      "max": 300,
+      "label": "Route arrow spacing (%)",
+      "description": "How far apart the arrows are."
+    },
+    {
+      "key": "minimap_size",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 400,
+      "label": "Minimap size (%)",
+      "description": "0 follows your screen: 133% at 1920x1080, smaller or larger with the window. 100 to 400 sets it yourself."
+    }
+  ]
+}
