@@ -56,12 +56,17 @@ const CSS = `
     color: var(--fw-wt-2f2620, #2f2620); box-shadow: 0 2px 5px var(--fw-ws-00000059, rgba(0,0,0,.35)); font: 500 12px/18px var(--fw-font, "Segoe UI"), system-ui, sans-serif; }
 .pill i { width: 16px; height: 16px; border-radius: 3px; background: var(--fw-wb-b14b3e, #b14b3e); color: #f6ecd8; display: flex; align-items: center; justify-content: center; }
 .pill svg { width: 11px; height: 11px; fill: currentColor; }
+.pill.text { padding: 0; border: 0; background: none !important; box-shadow: none; color: #fff !important; font-weight: 600; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 4px rgba(0,0,0,.8); } .pill.text i { display: none; }
 `;
 
-export const PILLS_PREF = 'names-v1'; // { pills: bool }: the in-game switch (Alt+V panel)
+export const PILLS_PREF = 'names-v1'; // { pills: bool, style }: the in-game switch (Alt+V panel) and choice (Settings)
+export const NAME_STYLES = [['boxes', 'Boxes'], ['text', 'Plain text'], ['off', 'Off']];
+// "Guide#prt" -> "Guide": the part after # only tells NPCs apart in the scripts
+export const shownName = s => String(s).replace(/#.*$/, '').trim();
 
 export function createNames(api, { pills: allowed = true } = {}) {
-    let showPills = allowed && api.preferences?.get?.(PILLS_PREF, {})?.pills !== false;
+    const kept = api.preferences?.get?.(PILLS_PREF, {}) || {};
+    let look = kept.style === 'text' ? 'text' : 'boxes', showPills = allowed && kept.pills !== false;
     const host = document.createElement('div');
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${CSS}${NO_CURSOR}</style>`;
@@ -71,12 +76,14 @@ export function createNames(api, { pills: allowed = true } = {}) {
     const height = (x, z) => (alt && typeof alt.cellHeight === 'function') ? -alt.cellHeight(x, z) : 0;
     function setList(list) {
         npcs = list;
-        for (const p of pills) p.remove();
+        for (const p of pills) p?.remove();
         pills = (showPills ? list : []).map(n => {
+            const name = shownName(n.name);
+            if (!name) return null;   // "#helper": the script hides it
             const d = document.createElement('div');
-            d.className = 'pill';
+            d.className = look === 'text' ? 'pill text' : 'pill';
             d.innerHTML = `<i><svg viewBox="0 0 12 12">${SVG[iconFor(n.name)]}</svg></i><span></span>`;
-            d.querySelector('span').textContent = n.name;
+            d.querySelector('span').textContent = name;
             root.append(d);
             return d;
         });
@@ -97,6 +104,7 @@ export function createNames(api, { pills: allowed = true } = {}) {
         const [px, pz] = me;
         npcs.forEach((n, i) => {
             const d = pills[i];
+            if (!d) return;
             const far = Math.abs(n.x - px) > 18 || Math.abs(n.y - pz) > 18;
             const s = far ? null : project([n.x + 0.5, height(n.x, n.y) - HEAD, n.y + 0.5], ctx.modelView, ctx.projection, r.width, r.height);
             if (!s || s[0] < -50 || s[1] < -20 || s[0] > r.width + 50 || s[1] > r.height + 20) { if (d.style.display !== 'none') d.style.display = 'none'; return; }
@@ -113,6 +121,7 @@ export function createNames(api, { pills: allowed = true } = {}) {
     const find = name => matching(name)
         .sort((a, b) => Math.hypot(a.x - me[0], a.y - me[1]) - Math.hypot(b.x - me[0], b.y - me[1]))[0] || null;
     // the Alt+V panel's switch: kept in preferences, so it holds after a restart
-    const setPills = on => { showPills = allowed && !!on; try { api.preferences.set(PILLS_PREF, { pills: !!on }); } catch {} setList(npcs); };
-    return { find, has: cls => npcs.some(n => n.cls === cls), setPills, pills: () => showPills, allowed, dispose() { unhook(); offMap(); clearTimeout(timer); host.remove(); } };
+    const setPills = on => { showPills = allowed && !!on; try { api.preferences.set(PILLS_PREF, { pills: !!on, style: look }); } catch {} setList(npcs); };
+    const setStyle = s => { if (s !== 'off') look = s; setPills(s !== 'off'); };
+    return { find, has: cls => npcs.some(n => n.cls === cls), setPills, pills: () => showPills, setStyle, style: () => (showPills ? look : 'off'), allowed, dispose() { unhook(); offMap(); clearTimeout(timer); host.remove(); } };
 }

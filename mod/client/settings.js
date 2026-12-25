@@ -10,6 +10,8 @@ import { keyName } from './helpers.js';
 import { LOOKS, lookPreview } from './looks.js';
 import { PRESET_NAMES, presetOf, setColour, setPreset } from './graymap.js';
 import { channelKey, channelKeys, typeLine } from './chat.js';
+import { SKY_NAMES } from './skies.js';
+import { NAME_STYLES } from './names.js';
 
 const CSS = `
 .w { width: min(920px, 96vw); height: min(720px, 94vh); } .main { flex: 1; min-height: 0; display: flex; }
@@ -56,7 +58,7 @@ const kept = (key, field, otherwise) => { try { return JSON.parse(localStorage.g
 export const snap = (v, { min, max, step }) => Number(Math.max(min, Math.min(max, min + Math.round((v - min) / step) * step)).toFixed(3));
 const press = el => el?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-// x: { names, others (auras), tracker(): { prefs, look() } | null, layout(), latency(): Promise<ms>, pings, latencyPill }
+// x: { names, others (auras), tracker(): { prefs, look() } | null, layout(), barSize: { get, set, def }, latency(): Promise<ms>, pings, latencyPill }
 export function createSettings(api, comp, own, x) {
     const win = ownWindow(api, { pref: 'settings-at', css: CSS, html: HTML, keep: () => !!cap, onOpen: () => { draw(true); menu(); }, onClose: letGo });
     const { $, root } = win;
@@ -127,9 +129,12 @@ export function createSettings(api, comp, own, x) {
                 ['Pings', 'Mark a spot on the ground. Hold the button, or drag, for the ping wheel.', [sw('Pings', 'The light pillar, the dot on the minimap and the line in party chat.', mine('pingOn'), { off: noPing }), { t: 'key', name: 'Ping', desc: 'Click, then press a key or the middle mouse button.', id: 'ping', get: () => own.get('pingKey'), set: v => own.set('pingKey', v), def: own.defaults.pingKey, off: noPing }]],
                 ['Friends and guild', '', [sw('Login notices', 'A chat line when a friend or guild member comes or goes. Same as /li.', cmd('/li', () => kept('UI', 'li', true)), { def: true })]]]]]],
         ['Interface', [
-            ['look', 'Look', 'How every window and button looks.', 2243, [['Look', 'Changes every window at once. Your items, hotbar and layout stay as they are.', [{ t: 'look', name: 'Look', desc: 'theme skin colours starlight white guild journal valhalla classic' }]]]],
+            ['look', 'Look', 'How every window and button looks.', 2243, [['Look', 'Changes every window at once. Your items, hotbar and layout stay as they are.', [{ t: 'look', name: 'Look', desc: 'theme skin colours starlight white guild journal valhalla classic' }]],
+                ['Character screens', '', [sg('Sky behind your characters', 'Where you pick or make a character. Auto follows your look: charcoal for Current, moonlit for Starlight and Valhalla, light for the others.', SKY_NAMES, mine('charSky'))]]]],
             ['layout', 'Layout and size', 'Where things sit and how big they are.', 7146, [
-                ['Layout', '', [bt('Edit layout', 'Move any piece of the screen, hide it, or pick a ready layout.', 'Open', () => { win.close(); x.layout(); }), sw('Windows snap to each other', 'A window you drag sticks to the edge of the next one. Same as /window.', cmd('/window', () => kept('UI', 'windowmagnet', true)), { def: true })]],
+                ['Layout', '', [bt('Edit layout', 'Move or resize any piece of the screen, hide it, or pick a ready layout.', 'Open', () => { win.close(); x.layout(); }), sw('Windows snap to each other', 'A window you drag sticks to the edge of the next one. Same as /window.', cmd('/window', () => kept('UI', 'windowmagnet', true)), { def: true })]],
+                ['Skill bar', '', [sl('Skill bar size', 'Every other piece can be resized in Edit layout: drag the corner of its box.', [60, 200, 5], x.barSize)]],
+                ['Windows', '', [sw('Compact windows', 'Smaller Status, Equipment and Inventory, for small screens or to keep more of the game in view.', mine('compact'))]],
                 ['Minimap', '', [sl('Minimap size', 'All the way left follows your screen.', [75, 400, 25], { get: () => own.get('minimap') || 75, set: v => own.set('minimap', v <= 75 ? 0 : v), def: own.defaults.minimap || 75 }, { fmt: v => (v <= 75 ? 'Auto' : `${v}%`) })]]]],
             ['tracker', 'Quest tracker', 'The list of quests on the right.', 1083, [
                 ['Quest tracker', '', [sw('Show the tracker', 'Your quests, their counts and the way there.', { ...track('off', true), get: () => (T() ? !T().prefs.off : undefined), set: v => { const t = T(); if (t) { t.prefs.off = !v; t.look(); } } }), sw('Text outline', 'A dark edge around the letters, for bright maps.', track('outline', true)), sl('Background', '', [0, 100, 5], track('opacity', 80)), sl('Text size', '', [10, 20, 1], track('font', 12), { fmt: v => `${v} px` }), sl('Width', '', [200, 420, 10], track('width', 260), { fmt: v => `${v} px` })]]]],
@@ -138,7 +143,7 @@ export function createSettings(api, comp, own, x) {
                 ['Tabs and channels', 'What each chat tab shows, its colours and the channel keys.', [bt('Chat tab settings', 'Opens for the chat tab you have open.', 'Open', () => { const b = comp('ChatBox')?.root.querySelector('.battleopt'); if (!b) return say('The chat box is not there yet.'); win.close(); press(b); })]]]]]],
         ['Names and bars', [
             ['names', 'Names', 'The names over characters.', 7151, [
-                ['Names', '', [sw('NPC name pills', 'A small label with an icon over every NPC near you.', { get: () => !!x.names.pills(), set: v => x.names.setPills(v), def: true }, { off: () => (x.names.allowed ? '' : 'Off in the mod manager.') }), sw('Official name style', 'Switches between the game’s two name styles. Same as /showname.', cmd('/showname', () => kept('Map', 'showname', true)), { def: true })]]]],
+                ['Names', '', [sg('NPC names', 'Over every NPC near you: a small label with an icon, only the name, or nothing.', NAME_STYLES, { get: () => x.names.style(), set: v => x.names.setStyle(v), def: 'boxes' }, { off: () => (x.names.allowed ? '' : 'Off in the mod manager.') }), sw('Official name style', 'Switches between the game’s two name styles. Same as /showname.', cmd('/showname', () => kept('Map', 'showname', true)), { def: true })]]]],
             ['combat-text', 'Combat text', 'The words and numbers of a fight.', 1750, [['Combat text', '', [sw('Show Miss', 'The word Miss when a hit does not land. Same as /miss.', cmd('/miss', () => kept('Map', 'miss', true)), { def: true })]]]],
             ['nav', 'Navigation', 'The route drawn on the ground.', 12710, [
                 ['Route on the ground', '', [sw('Show route on the ground', 'Chevrons that flow the way you should walk.', mine('routeOn')), { t: 'co', name: 'Colour', desc: '', ...mine('routeColor') }, sl('Opacity', '', [10, 100, 5], mine('routeOpacity')), sl('Animation speed', '', [0, 300, 10], mine('routeSpeed'), { fmt: v => times(v / 100) }), sl('Arrow size', '', [50, 200, 5], mine('routeSize'), { fmt: v => times(v / 100) }), sl('Arrow spacing', '', [50, 300, 10], mine('routeSpacing'), { fmt: v => times(v / 100) })]],

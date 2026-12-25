@@ -2,11 +2,12 @@
 // goes back to the normal size.
 // - Inventory and Storage: drag the bottom right corner, any size (their grids fill whatever room there is).
 // - Chat box: drag its top edge, right edge or top right corner, any size; its bottom edge stays put.
+// - Status (our own window, status.js) grows as a whole too.
 // - Equipment and Skill tree grow as a whole, with the game's own window scale (api.ui.scale), which keeps drag, drop
 //   and clicks right.
 
 const PREF = 'sizes-v1';
-const GRIP = `
+export const GRIP = `
 .fw-size { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; z-index: 60; cursor: nwse-resize; touch-action: none;
   background: linear-gradient(135deg, transparent 50%, var(--fw-wb-7d8390, #7d8390) 50% 56%, transparent 56% 68%, var(--fw-wb-7d8390, #7d8390) 68% 74%, transparent 74%); }
 .fw-size:hover { background: linear-gradient(135deg, transparent 50%, var(--fw-wb-e8b84b, #e8b84b) 50% 56%, transparent 56% 68%, var(--fw-wb-e8b84b, #e8b84b) 68% 74%, transparent 74%); }
@@ -34,14 +35,17 @@ const SCALED = `${GRIP}
 `;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const inventorySize = (w, h, W, H) => [Math.round(clamp(w, 400, Math.max(400, W - 10))), Math.round(clamp(h, 200, Math.max(200, H - 10)))];
+export const inventorySize = (w, h, W, H, min = 400) => [Math.round(clamp(w, min, Math.max(min, W - 10))), Math.round(clamp(h, 200, Math.max(200, H - 10)))];
 // the chat as big as you like, as long as it stays on the screen: H is the room above its bottom edge
 export const chatSize = (w, h, W, H) => [Math.round(clamp(w, 260, Math.max(260, W))), Math.round(clamp(h, 28, Math.max(28, H)))];
 
 const kindOf = name => name === 'InventoryV3' ? 'Inventory' : name === 'Storage' ? 'Storage' : name === 'ChatBox' ? 'ChatBox'
     : /^Equipment(V\d)?$/.test(name) ? 'Equipment' : /^SkillList(V\d)?$/.test(name) ? 'SkillList' : null;
 
-export function createSizes(api, { bags = true } = {}) {
+export function createSizes(api, { bags = true, own = null } = {}) {
+    const small = kind => kind === 'Inventory' && !!own?.get('compact');   // compact windows keep a size of their own
+    const keyOf = kind => (small(kind) ? 'InventoryCompact' : kind), least = kind => (small(kind) ? 302 : 400), puts = new Map();
+    own?.on('compact', () => { for (const put of puts.values()) put(); });
     const saved = { ...api.preferences.get(PREF, {}) };
     const save = () => { try { api.preferences.set(PREF, saved); } catch {} };
     const scale = api.ui?.scale;
@@ -74,10 +78,10 @@ export function createSizes(api, { bags = true } = {}) {
         const zoom = () => { const w = win.offsetWidth; return w ? win.getBoundingClientRect().width / w : 1; };
 
         function put() {
-            const v = saved[kind];
+            const v = saved[keyOf(kind)];
             if (scaled) { scale.set(kind, v || 1); return; }
             if (!v) { delete host.dataset.fwSize; host.style.removeProperty('--fw-w'); host.style.removeProperty('--fw-h'); return; }
-            const [w, h] = kind === 'ChatBox' ? chatSize(v[0], v[1], window.innerWidth / zoom(), window.innerHeight / zoom() - 60) : inventorySize(v[0], v[1], window.innerWidth, window.innerHeight);
+            const [w, h] = kind === 'ChatBox' ? chatSize(v[0], v[1], window.innerWidth / zoom(), window.innerHeight / zoom() - 60) : inventorySize(v[0], v[1], window.innerWidth, window.innerHeight, least(kind));
             host.style.setProperty('--fw-w', `${w}px`);
             host.dataset.fwSize = '1';
             if (kind === 'ChatBox') chatHeight(h);
@@ -103,22 +107,24 @@ export function createSizes(api, { bags = true } = {}) {
             const move = m => {
                 const dx = edge === 'n' ? 0 : m.clientX - x0, dy = edge === 'e' ? 0 : m.clientY - y0;
                 if (scaled) saved[kind] = Math.round(100 * clamp(base * Math.max((r.width + dx) / r.width, (r.height + dy) / r.height), 0.7, 2.5)) / 100;
-                else saved[kind] = kind === 'ChatBox' ? chatSize(w0 + dx / z, h0 - dy / z, (window.innerWidth - r.left) / z, room)
-                    : inventorySize(w0 + dx / z, h0 + dy / z, window.innerWidth, window.innerHeight);
+                else saved[keyOf(kind)] = kind === 'ChatBox' ? chatSize(w0 + dx / z, h0 - dy / z, (window.innerWidth - r.left) / z, room)
+                    : inventorySize(w0 + dx / z, h0 + dy / z, window.innerWidth, window.innerHeight, least(kind));
                 put();
             };
             const up = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); save(); };
             window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
         };
         const stop = e => e.stopPropagation();
-        const reset = e => { e.stopPropagation(); delete saved[kind]; save(); put(); if (kind === 'ChatBox') chatHeight(84); };
+        const reset = e => { e.stopPropagation(); delete saved[keyOf(kind)]; save(); put(); if (kind === 'ChatBox') chatHeight(84); };
         for (const grip of grips) {
             grip.addEventListener('pointerdown', down);
             grip.addEventListener('mousedown', stop);   // or the game starts moving the window
             grip.addEventListener('dblclick', reset);
         }
-        if (saved[kind]) put();
+        if (saved[keyOf(kind)]) put();
+        if (kind === 'Inventory') puts.set(c.root, put);
         done.set(c.root, () => {
+            puts.delete(c.root);
             grips.forEach(g => g.remove());
             if (unpositioned) win.style.position = '';
             // the client puts a window's own scale back itself, and refuses scale.set during clean-up

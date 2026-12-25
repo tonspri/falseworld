@@ -125,7 +125,7 @@ const FRAME_CSS = `
 .foot .heavy { color: var(--fw-ht-e8a23a, #e8a23a); } .foot .over { color: var(--fw-ht-e86a5a, #e86a5a); }
 .zeny { color: var(--accent); font-weight: 600; } .zeny small { color: var(--dim); font-weight: 400; }
 .exp { width: 304px; margin-top: 6px; padding-left: 4px; }
-.exp-row { display: flex; align-items: center; gap: 6px; height: 12px; margin-bottom: 3px; font-size: 10px; color: var(--text); text-shadow: 0 1px 1px rgba(0,0,0,.8); font-variant-numeric: tabular-nums; }
+.exp-row { width: 300px; display: flex; align-items: center; gap: 6px; height: 12px; margin-bottom: 3px; font-size: 10px; color: var(--text); text-shadow: 0 1px 1px rgba(0,0,0,.8); font-variant-numeric: tabular-nums; }
 .exp-row span { width: 26px; color: var(--fw-ht-c9ccd6, #c9ccd6); font-weight: 600; }
 .exp-row em { width: 40px; font-style: normal; text-align: right; }
 .track { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(var(--bg), .85); border: 1px solid var(--fw-hl-00000073, rgba(0,0,0,.45)); }
@@ -239,7 +239,7 @@ export function createPlayerFrame(api, comp, names = null, openers = {}) {
             ? `<i></i><button data-id="${g.items[0][0]}" data-label="${g.items[0][1]}" data-key="${g.items[0][2]}">${icon(g.icon)}</button>`
             : `<button data-group="${i}" data-label="${g.name}">${icon(g.icon)}</button><div class="pop" data-pop="${i}">${g.items.map(row).join('')}</div>`)).join('');
         $('.more').innerHTML = groups.map(g => `<div><h4>${g.name}</h4>${g.items.map(row).join('')}</div>`).join('')
-            + (names?.allowed ? `<div><h4>Falseworld</h4><label class="row sw"><input type="checkbox" class="pills"${names.pills() ? ' checked' : ''}>NPC name pills</label></div>` : '');
+            + (names?.allowed ? `<div><h4>Falseworld</h4><label class="row sw"><input type="checkbox" class="pills"${names.pills() ? ' checked' : ''}>NPC names</label></div>` : '');
     }
     function press(id) {
         if (id.startsWith('esc:')) {
@@ -352,10 +352,15 @@ export function createPlayerFrame(api, comp, names = null, openers = {}) {
         const put = (el, x, y, w) => { el.style.left = `${Math.round(x)}px`; el.style.top = `${Math.round(y)}px`; if (w) el.style.width = `${Math.round(w)}px`; };
         put($('.dexp'), L, bottom + 3, R - L);
         put($('.strip'), L + 4, bottom + 16, R - L - 8);
-        const orb = (sel, gap) => { const g = rect(bar.querySelector(gap)); if (!g) return null; const o = $(sel); put(o, g.left + g.width / 2 - 48, g.bottom - 96 + 4); return g; };
+        // the gaps in the bar are 48 px high: a resized bar takes its globes along
+        const orb = (sel, gap) => {
+            const g = rect(bar.querySelector(gap)); if (!g) return null;
+            const grown = (el, dx, dy) => { put(el, g.left + g.width / 2 - dx, g.bottom - dy); el.style.transformOrigin = `${dx}px ${dy}px`; el.style.transform = Math.abs(g.height - 48) > 1 ? `scale(${(g.height / 48).toFixed(3)})` : ''; };
+            grown($(sel), 48, 92); return grown;
+        };
         if (style === 'gw2') {
             const g = orb('.orb.hp', '.fw-gap.mid');
-            if (g) { put($('.arc'), g.left + g.width / 2 - 62, g.bottom - 96 - 26); put($('.arc-label'), g.left + g.width / 2 - 24, g.bottom - 96 - 44); }
+            if (g) { g($('.arc'), 62, 122); g($('.arc-label'), 24, 140); }
         } else if (style === 'd4') { orb('.orb.hp', '.fw-gap.l'); orb('.orb.sp', '.fw-gap.r'); }
     }
     const dockTimer = setInterval(() => { if (host.style.display !== 'none') dockPlace(); }, 300);
@@ -439,6 +444,8 @@ const HOTBAR_CSS = `
 :host-context(html[data-fw-hud=d4]) .fw-gap.l { display: block; order: -1; width: 100px; height: 48px; }
 :host-context(html[data-fw-hud=d4]) .fw-gap.r { display: block; order: 1; width: 100px; height: 48px; }
 :host-context(html[data-fw-hud=gw2]) .row, :host-context(html[data-fw-hud=d4]) .row { border-radius: 2px; background: linear-gradient(var(--fw-hb-0d0f1400, rgba(13,15,20,.0)), var(--fw-hb-0d0f14d9, rgba(13,15,20,.85)) 30%); }
+/* the game places it on the screen, but the bar is a moved piece: keep it just above the bar */
+.shortcut-tooltip:not([popover]) { position: absolute; left: 50% !important; top: auto !important; bottom: calc(100% + 6px); translate: -50% 0; }
 .shortcut-tooltip { background: var(--fw-hb-14161cf5, rgba(20,22,28,.96)); border: 1px solid var(--fw-hl-4a4f5ce6, rgba(74,79,92,.9)); color: var(--fw-ht-e6e8ee, #e6e8ee); text-shadow: none; border-radius: 4px; padding: 3px 8px; font: 600 11px var(--fw-font, "Segoe UI"), sans-serif; }
 `;
 

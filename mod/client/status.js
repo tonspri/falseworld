@@ -6,6 +6,8 @@
 // time, so the server does every check as usual. When the client embeds that window under Equipment, we leave it alone.
 
 import { NO_CURSOR } from './cursor.js';
+import { COMPACT_STATUS } from './compact.js';
+import { GRIP } from './sizes.js';
 const STATS = ['str', 'agi', 'vit', 'int', 'dex', 'luk'];
 const RADAR = ['str', 'agi', 'vit', 'int', 'dex', 'luk']; // clockwise from the top, as in their window
 
@@ -52,7 +54,7 @@ const num = s => { const n = parseInt(String(s ?? '').replace(/[^\d-]/g, ''), 10
 
 const CSS = `
 :host { position: fixed; z-index: 120; left: 50%; top: 90px; transform: translateX(-50%); }
-.st { width: 640px; display: flex; flex-direction: column; background: var(--fw-wb-23262f, #23262f); border: 1px solid var(--fw-wl-3c404b, #3c404b);
+.st { position: relative; width: 640px; display: flex; flex-direction: column; background: var(--fw-wb-23262f, #23262f); border: 1px solid var(--fw-wl-3c404b, #3c404b);
     border-radius: 6px; box-shadow: 0 10px 34px var(--fw-ws-00000080, rgba(0,0,0,.5)); font: 12px/1.35 var(--fw-font, "Segoe UI"), system-ui, sans-serif; color: var(--fw-wt-e6e6e6, #e6e6e6);
     font-variant-numeric: tabular-nums; user-select: none; }
 header { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--fw-wl-3c404b, #3c404b); cursor: move; }
@@ -108,7 +110,7 @@ svg { display: block; margin: 8px auto 0; }
 export function createStatus(api, comp) {
     const host = document.createElement('div');
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>${CSS}${NO_CURSOR}</style><div class="st">
+    root.innerHTML = `<style>${CSS}${GRIP}${NO_CURSOR}${COMPACT_STATUS}</style><div class="st">
         <header><b>Status</b><span class="pts" data-tip="points">Points<strong class="points">0</strong></span><span class="grow"></span><button class="x" title="Close">✕</button></header>
         <div class="cols"><div class="left">
             <table><thead><tr><th>Stat</th><th>Base + Bonus</th><th></th><th>Total</th><th>Cost</th><th></th><th></th></tr></thead><tbody>
@@ -131,7 +133,7 @@ export function createStatus(api, comp) {
                 <div class="row" data-tip="mdef"><span>Magic Defence</span><em class="mdef"></em></div>
                 <div class="row" data-tip="flee"><span>Flee</span><em class="flee"></em></div></div>
             <div class="guild"></div>
-        </div></div></div><div class="tip" hidden><b></b><p></p></div>`;
+        </div></div><div class="fw-size" title="Drag to resize. Double-click for the normal size."></div></div><div class="tip" hidden><b></b><p></p></div>`;
     host.style.display = 'none';
     document.body.append(host);
     const $ = s => root.querySelector(s);
@@ -263,6 +265,21 @@ export function createStatus(api, comp) {
             const b = host.getBoundingClientRect(); try { api.preferences.set('status-pos', [Math.round(b.left), Math.round(b.top)]); } catch {} };
         window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
     });
+    // drag the corner: the window grows as a whole, saved; double click for the normal size
+    let size = Number(api.preferences.get('status-size', 1)) || 1;
+    const grow = z => { size = Math.round(100 * Math.max(0.7, Math.min(2, z))) / 100; $('.st').style.zoom = size; };
+    const keep = () => { try { api.preferences.set('status-size', size); } catch {} };
+    grow(size);
+    $('.fw-size').addEventListener('pointerdown', e => {
+        if (e.button) return;
+        e.preventDefault();
+        const r = $('.st').getBoundingClientRect(), from = size, x = e.clientX, y = e.clientY;
+        place([Math.round(r.left), Math.round(r.top)]);   // it opens centred: hold the top left corner still
+        const move = m => grow(from * Math.max((r.width + m.clientX - x) / r.width, (r.height + m.clientY - y) / r.height));
+        const up = () => { for (const [ev, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) window.removeEventListener(ev, f); keep(); };
+        for (const [ev, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) window.addEventListener(ev, f);
+    });
+    $('.fw-size').addEventListener('dblclick', () => { grow(1); keep(); });
     for (const ev of ['mousedown', 'pointerdown', 'wheel', 'contextmenu']) host.addEventListener(ev, e => e.stopPropagation());
 
     const offAppend = api.on('ui:append', attach);

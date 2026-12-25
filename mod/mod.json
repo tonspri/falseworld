@@ -1,6 +1,6 @@
 {
   "name": "falseworld",
-  "version": "0.20.2",
+  "version": "0.22.1",
   "author": "DaggerHashimoto",
   "description": "The game's windows in a new charcoal and gold look. Settings, Look offers five more looks: Starlight, White Guild, Traveller's Journal, Valhalla and Classic. A quest tracker with every active quest in full, objectives, kill counts with progress bars, a route button per place and a warp button to the quest's NPC; the route on the ground is an animated arrow that flows toward where you are going; a larger, sharp minimap that follows your screen size; a compact player frame with your character's face, HP, SP, EXP, weight and zeny; round menu buttons; a hotbar of dark tiles with each slot's hotkey; quest details at a click with the quest's iRO Wiki page in a game window; a Status window with a stat radar and a points preview; new character select and create screens; NPC dialogs with the NPC drawn large and its name in a tab; a charcoal Escape menu; warper NPCs as a Traveller Passport of map stamps; NPC name pills; an Edit layout mode with Guild Wars 2, World of Warcraft and Diablo 4 presets and your own saved layouts; the map's name under the minimap; a Gray map; a Commands window with every server command; a ping pill; a movable Cash Shop and DB button; and a charcoal frame on every other window and the chat box.",
   "requires": {
@@ -96,8 +96,8 @@
       "key": "npc_names",
       "type": "boolean",
       "default": true,
-      "label": "NPC name pills",
-      "description": "A small name label over every NPC near you. You can also switch them off in game: Alt+V, NPC name pills."
+      "label": "NPC names",
+      "description": "A name over every NPC near you: a small label, plain text or nothing. Pick in game: Settings, Names (or switch it with Alt+V)."
     },
     {
       "key": "quest_window",
@@ -118,7 +118,7 @@
       "type": "boolean",
       "default": true,
       "label": "New character select and create",
-      "description": "Character select and create on a light stage with a grid floor and drifting specks: your characters stand on it in two rows, and create shows every class a Novice can become, with its signature skills. Turn off for the game's own screens."
+      "description": "Character select and create on a night or light stage with a grid floor and drifting specks (pick it in Settings, Look): your characters stand on it in two rows, and create shows every class a Novice can become, with its signature skills. Turn off for the game's own screens."
     },
     {
       "key": "map_pings",

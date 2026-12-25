@@ -1,3 +1,22 @@
+# v0.22.1
+
+- Edit layout: slower double-clicks on a corner (up to half a second) also bring back the normal size.
+- Quest tracker: a long list no longer runs behind the menu bar while its settings or a route are open.
+
+# v0.22.0
+- Edit layout: resize the skill bar, player info, EXP bars, buffs, tracker, menu bar and the other pieces, 60% to 200%. Drag the corner of a piece's box; double-click the corner for the normal size. Undo, Revert and saved layouts include sizes.
+- Settings, Layout and size: Skill bar size.
+- Storage: point at an item to see its name and how many you have, as in the Inventory.
+- The skill bar's hover text sits just above the bar.
+
+# v0.21.0
+- Night skies for character select and create: Charcoal, Moonlit and Aurora, or Light as before. Auto follows your look. Settings, Look.
+- Compact windows: Status, Equipment and Inventory at about 300 pixels wide. Settings, Layout and size.
+- Status can be resized by its corner. Double-click for the normal size.
+- NPC names: Boxes, Plain text or Off. Settings, Names. The codes after a # (Guide#prt) no longer show.
+- Character select shows the 15 slots the server really gives, not 30.
+- Warpers from other mods that write their maps as "Prontera (prontera)" open as map cards too.
+
 # v0.20.2
 - First public release.
 - Valhalla on a small game window: Settings, Quests and the other big windows keep their full height and their title stays on screen.

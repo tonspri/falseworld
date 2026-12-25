@@ -62,6 +62,8 @@ const STORAGE = `${GRID('Storage')}
 #Storage .footer .close { position: static !important; order: 3; width: auto !important; height: 28px !important; padding: 0 12px; background: var(--fw-wb-e1bb4e, #e1bb4e) !important; border-radius: 4px; color: var(--fw-wt-1d2025, #1d2025); font: 600 12px/28px ${FONT}; cursor: pointer; }
 #Storage .footer .close::before { content: 'Close storage' !important; }
 #Storage .footer { order: 9; }
+/* the game writes the name and clears the label's inline display, but its own style sheet keeps it hidden */
+#Storage .overlay { pointer-events: none; } #Storage .overlay:not(:empty, [style*="none"]) { display: block !important; }
 ${scrollCss('#Storage .content')} #Storage .content { scrollbar-width: thin !important; }
 `;
 
@@ -170,6 +172,17 @@ function storage(api, c) {
     s.sort.style.order = 1; gap.style.order = 2;
     $('.footer').append(s.sort, gap);
     const tabs = TABS.map(([name], i) => { const b = document.createElement('button'); b.className = 'fw-tab'; b.textContent = name; b.addEventListener('click', () => show(i)); bar.append(b); return b; });
+    // the game puts the label where its own list had the item: beside the item in our grid, or above it at the right edge
+    const win = $('#Storage'), label = $('.overlay');
+    const beside = e => {
+        const item = e.target.closest?.('.item');
+        if (!item || !label) return;
+        const w = win.getBoundingClientRect(), i = item.getBoundingClientRect(), z = w.width / win.offsetWidth || 1;
+        const x = (i.right - w.left) / z - win.clientLeft + 3, y = (i.top - w.top) / z - win.clientTop, most = win.clientWidth - label.offsetWidth - 4;
+        label.style.left = `${Math.round(Math.max(4, Math.min(x, most)))}px`;
+        label.style.top = `${Math.round(x > most ? y - label.offsetHeight - 3 : y)}px`;
+    };
+    win.addEventListener('mouseover', beside);
     let on = 0, run = 0, filling = false, later = 0;
     // the game loads the tab's picture first and fills the list right after: that picture landing is our sign
     const landed = kind => new Promise(done => {
@@ -201,7 +214,7 @@ function storage(api, c) {
     watch.observe($('.current'), { childList: true, characterData: true, subtree: true });
     watch.observe($('.limit'), { childList: true, characterData: true, subtree: true });
     numbers(); show(0);
-    return () => { run++; clearTimeout(later); watch.disconnect(); s.stop(); right.remove(); count.remove(); gap.remove(); tabs.forEach(b => b.remove()); undo(); };
+    return () => { run++; clearTimeout(later); watch.disconnect(); win.removeEventListener('mouseover', beside); s.stop(); right.remove(); count.remove(); gap.remove(); tabs.forEach(b => b.remove()); undo(); };
 }
 
 export const createBags = (api, comp) => follow(api, n => n === 'InventoryV3' || n === 'Storage', c => (c.name === 'Storage' ? storage(api, c) : inventory(api, c, comp)));

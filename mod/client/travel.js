@@ -128,15 +128,15 @@ export function matchPlaces(options, index) {
     return options.map((text, i) => {
         const k = norm(bare[i]), price = PRICE.exec(text.replace(/\^[0-9a-f]{6}/gi, ''))?.[1] ?? '';
         const p = menu?.get(k) ?? (!price && known.get(k)) ?? null;
-        const last = /\[(\w+)\]$/.exec(k)?.[1];   // "Last Warp [gef_fild10]"
-        const map = p?.[1] || (price && PRICED[k]) || known.get(k)?.[1] || index.get(k) || index.get(k.replace(/\s*\(.*\)$/, '')) || index.get(k.replace(/\s*\[.*\]$/, '')) || (KNOWN_IDS.has(last) || index.get(last) === last ? last : null) || null;
-        return { index: i, text: bare[i].replace(/^[\s~]+/, ''), map, price, x: p?.[2] || 0, y: p?.[3] || 0, inside: p?.[4] || 0, sure: !!menu };
+        const last = /[[(](\w+)[\])]$/.exec(k)?.[1], id = last && (KNOWN_IDS.has(last) || index.get(last) === last) ? last : null;   // "Last Warp [gef_fild10]"
+        const map = p?.[1] || id || (price && PRICED[k]) || known.get(k)?.[1] || index.get(k) || index.get(k.replace(/\s*\(.*\)$/, '')) || index.get(k.replace(/\s*\[.*\]$/, '')) || null;
+        return { index: i, text: bare[i].replace(/^[\s~]+/, ''), map, price, x: p?.[2] || 0, y: p?.[3] || 0, inside: p?.[4] || 0, sure: !!menu, id: !!id };
     });
 }
 
 // A warper's list: a known Warper menu, or places with a price (a small town's Kafra has only one), or at least 4 options
 // with half or more of them places (and at least 3).
-export const isTravelMenu = list => { const n = list.filter(o => o.map).length; return n > 0 && n >= list.length / 2 && (list[0].sure || list.some(o => o.map && o.price) || (list.length >= 4 && n >= 3)); };
+export const isTravelMenu = list => { const n = list.filter(o => o.map).length; return n > 0 && n >= list.length / 2 && (list[0].sure || list.some(o => o.map && o.price) || list.filter(o => o.id).length >= 2 || (list.length >= 4 && n >= 3)); };
 
 // A close-up of a map picture around one spot (percent), for a 4:3 stamp: background position, and where the spot lands
 const ZOOM = 2.5;

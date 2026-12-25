@@ -4,14 +4,23 @@
 // - Show grid, grid size, Snap;
 // - every HUD piece grouped (You, Combat, World, Chat & system, Alerts) with a checkbox to show/hide it and whether
 //   it is on screen right now ("not showing" when the game hasn't opened it);
-// - drag the gold boxes on screen; Undo, Revert (back to how it was when you opened), Reset all, Done (saves).
+// - drag the gold boxes on screen, or a box's corner to resize the piece (double click: normal size); Undo, Revert (back to how it was when you opened), Reset all, Done (saves).
 // A piece is moved with a CSS transform offset from where it normally sits, so it works however the piece is
 // placed (our own pieces and the game's windows alike); the default layout is "no offsets".
 
 import { NO_CURSOR } from './cursor.js';
 const PREF = 'layout-v2';
 const SAVES = 'layout-saves-v1';
-const DEFAULT = () => ({ style: 'classic', offsets: {}, hidden: ['clock'] });
+const DEFAULT = () => ({ style: 'classic', offsets: {}, sizes: {}, hidden: ['clock'] });
+
+// Pieces you can resize, and the spot of each that stays put (x, y: 0 to 1). The player's corner stacks its rows, so
+// those are zoomed (the rows below make room); the rest are scaled. The minimap has its own setting, the chat its own
+// edges. shortcut: party frames keep their size, the game places every member's on its own; revisit if players ask.
+const SIZED = { frame: [0, 0], bexp: [0, 0], jexp: [0, 0], buffs: [1, 0], hotbar: [.5, 1], tracker: [1, 0], mapname: [.5, 0], menu: [1, 1], ping: [.5, 0], clock: [.5, 0], itemalerts: [.5, 0], announce: [.5, 0] };
+const STACKED = ['frame', 'bexp', 'jexp'];
+export const pieceSize = v => Math.max(0.6, Math.min(2, Math.round((Number(v) || 1) * 20) / 20));
+// The corner at c was dragged to p while the spot a stays put: how much bigger the piece got.
+export const stretch = (a, c, p) => { const x = c[0] - a[0], y = c[1] - a[1]; return ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1); };
 
 export const snap = (v, on, grid = 8) => (on ? Math.round(v / grid) * grid : Math.round(v));
 
@@ -64,6 +73,10 @@ const CSS = `
 .box { position: absolute; border: 1.5px dashed var(--fw-wl-e8b84b, #e8b84b); border-radius: 4px; background: var(--fw-wb-e8b84b14, rgba(232,184,75,.08)); cursor: move; }
 .box:hover, .box.drag { background: var(--fw-wb-e8b84b2e, rgba(232,184,75,.18)); border-style: solid; }
 .box span { position: absolute; left: -1px; top: -20px; padding: 1px 6px; border-radius: 3px 3px 0 0; background: var(--fw-wb-e8b84b, #e8b84b); color: var(--fw-wt-23262f, #23262f); font-weight: 600; font-size: 11px; white-space: nowrap; }
+.box.top span { top: -1px; border-radius: 3px 0 3px 0; }
+.hint { margin: 10px 0 0; color: var(--fw-wt-a7acb8, #a7acb8); }
+.grip { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--fw-wl-23262f, #23262f); border-radius: 3px; background: var(--fw-wb-e8b84b, #e8b84b); touch-action: none; }
+.grip:hover, .grip.drag { background: var(--fw-wb-ffffff, #fff); }
 .box.off { border-color: var(--fw-wl-7d8390, #7d8390); background: var(--fw-wb-7d83901f, rgba(125,131,144,.12)); } .box.off span { background: var(--fw-wb-7d8390, #7d8390); }
 .panel { position: absolute; right: 12px; top: 12px; bottom: 12px; width: 290px; display: flex; flex-direction: column; background: var(--fw-wb-23262f, #23262f);
     border: 1px solid var(--fw-wl-3c404b, #3c404b); border-radius: 6px; box-shadow: 0 10px 34px var(--fw-ws-0000008c, rgba(0,0,0,.55)); overflow: hidden; }
@@ -139,7 +152,8 @@ export function createLayout(api, comp) {
     const savePrefs = () => { try { api.preferences.set('layout-ui-v1', prefs); } catch {} };
 
     const zoomOf = e => parseFloat(e.style.zoom || getComputedStyle(e).zoom) || 1;
-    const hid = new WeakSet(), placed = new WeakMap();
+    const hid = new WeakSet(), placed = new WeakMap(), sized = new WeakMap();
+    const sizeOf = (state, id) => (SIZED[id] ? pieceSize(state.sizes?.[id]) : 1);
     // An offset saved on a bigger screen can put a piece wholly outside this one: bring it back to the nearest edge.
     function onScreen(e, dx, dy) {
         const r = dx || dy ? e.getBoundingClientRect() : null;
@@ -154,11 +168,22 @@ export function createLayout(api, comp) {
         if (document.documentElement.dataset.fwHud !== style) document.documentElement.dataset.fwHud = style;
         for (const id of ids) {
             const [dx, dy] = state.offsets[id] || [0, 0];
-            const hide = state.hidden.includes(id);
+            const hide = state.hidden.includes(id), s = sizeOf(state, id), stacked = STACKED.includes(id);
             for (const e of els(id)) {
-                const z = zoomOf(e);
+                const at = (x, y) => { const z = zoomOf(e); return `${x || y ? `translate(${x / z}px, ${y / z}px)` : ''}${s !== 1 && !stacked ? ` scale(${s})` : ''}`.trim(); };
+                if ((sized.get(e) || 1) !== s) {
+                    sized.set(e, s);
+                    if (stacked) e.style.zoom = s === 1 ? '' : s;
+                    else {
+                        const [ox, oy] = SIZED[id];
+                        // the menu's full list stands 50 px above the menu bar and grows from the same corner
+                        e.style.transformOrigin = s === 1 ? '' : `${ox * 100}% ${e.matches('.more') ? 'calc(100% + 50px)' : `${oy * 100}%`}`;
+                        if (s === 1) e.style.removeProperty('--fw-piece'); else e.style.setProperty('--fw-piece', s);
+                        e.style.transform = at(...(placed.get(e) || [0, 0]));   // the new size first: onScreen measures it
+                    }
+                }
                 const [x, y] = onScreen(e, dx, dy);
-                const t = x || y ? `translate(${x / z}px, ${y / z}px)` : '';
+                const t = at(x, y);
                 if (e.style.transform !== t) e.style.transform = t;
                 placed.set(e, [x, y]);
                 // only what we hid ourselves is ours to show: Ragnarok Survivor hides the town's HUD the same way
@@ -177,6 +202,7 @@ export function createLayout(api, comp) {
     root.innerHTML = `<style>${CSS}${NO_CURSOR}</style><div class="shade"></div><div class="boxes"></div>
         <div class="panel"><header>Edit layout<span class="grow"></span><button class="fold" title="Fold">⌃</button></header>
         <div class="scroll">
+            <p class="hint">Drag a box to move it, or its corner to resize it. If this panel is in the way, drag its title bar.</p>
             <h5>Presets</h5><div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="preset" data-preset="${k}" title="${p.desc || 'The standard Falseworld HUD.'}"><svg viewBox="0 0 128 64">${THUMB[k]}</svg><span>${p.label}</span></button>`).join('')}</div>
             <div class="saves"><select class="saved"></select><button class="b saveas">Save as</button></div>
             <div class="saves naming" hidden><input type="text" class="name" maxlength="30" placeholder="Layout name"><button class="b gold ok">Save</button></div>
@@ -210,11 +236,19 @@ export function createLayout(api, comp) {
             lab.querySelector('em').textContent = hidden ? 'hidden' : r ? '' : 'not showing';
             if (!r) continue;
             const b = document.createElement('div');
-            b.className = `box${hidden ? ' off' : ''}`;
+            b.className = `box${hidden ? ' off' : ''}${r.top < 20 ? ' top' : ''}`;
             b.dataset.id = id;
             Object.assign(b.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px` });
             b.innerHTML = '<span></span>';
-            b.firstChild.textContent = label;
+            const s = sizeOf(work, id);
+            b.firstChild.textContent = s === 1 ? label : `${label} ${Math.round(s * 100)}%`;
+            if (SIZED[id]) {
+                const [ox, oy] = SIZED[id], g = document.createElement('i');
+                g.className = 'grip'; g.title = 'Drag to resize. Double-click for the normal size.';
+                g.style[ox === 1 ? 'left' : 'right'] = g.style[oy === 1 ? 'top' : 'bottom'] = '-7px';
+                g.style.cursor = (ox === 1) === (oy === 1) ? 'nwse-resize' : 'nesw-resize';
+                b.append(g);
+            } else b.title = { minimap: 'Its size is in Settings, Layout and size.', chat: 'Drag its top or right edge while you play to resize it.' }[id] || '';
             wrap.append(b);
         }
         root.querySelectorAll('.preset').forEach(p => p.classList.toggle('on', p.dataset.preset === preset));
@@ -233,7 +267,7 @@ export function createLayout(api, comp) {
     function usePreset(k) {
         change(() => {
             preset = k;
-            work = { ...DEFAULT(), style: PRESETS[k].style, hidden: work.hidden.slice() };
+            work = { ...DEFAULT(), style: PRESETS[k].style, hidden: work.hidden.slice(), sizes: { ...work.sizes } };
         });
         // the style moves the frame, EXP and hotbar itself; the rest is placed once it has drawn
         requestAnimationFrame(() => requestAnimationFrame(() => { if (work && preset === k) placePreset(k); }));
@@ -265,6 +299,7 @@ export function createLayout(api, comp) {
         apply();
     }
 
+    let pressed = { id: '', at: 0 };
     const setSize = v => { prefs.size = Math.max(8, Math.min(64, Math.round(v / 8) * 8)); $('.size').value = prefs.size; savePrefs(); paint(); };
     root.addEventListener('pointerdown', e => {
         const range = e.target.closest('input.size');
@@ -289,7 +324,19 @@ export function createLayout(api, comp) {
             return;
         }
         const id = b.dataset.id, [ox, oy] = work.offsets[id] || [0, 0];
+        // the boxes are drawn again on every change, so the browser never sees a double click on a corner
+        const grip = e.target.closest('.grip'), twice = grip && pressed.id === id && e.timeStamp - pressed.at <= 500;   // Windows' own double-click time
+        pressed = { id: grip && !twice ? id : '', at: e.timeStamp };
+        if (twice) { if (sizeOf(work, id) !== 1) change(() => { delete work.sizes[id]; preset = null; }); return; }
         undo.push(clone(work)); preset = null;
+        if (grip) {
+            const r = b.getBoundingClientRect(), [ax, ay] = SIZED[id], s0 = sizeOf(work, id);
+            const a = [r.left + r.width * ax, r.top + r.height * ay], c = [ax === 1 ? r.left : r.right, ay === 1 ? r.top : r.bottom];
+            const move = m => { work.sizes = { ...work.sizes, [id]: pieceSize(s0 * stretch(a, c, [c[0] + m.clientX - x0, c[1] + m.clientY - y0]) || 0.6) }; apply(); paint(); };
+            const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); if (sizeOf(work, id) === s0) undo.pop(); paint(); };
+            window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+            return;
+        }
         b.classList.add('drag');
         const move = m => { work.offsets[id] = [snap(ox + m.clientX - x0, prefs.snap, prefs.size), snap(oy + m.clientY - y0, prefs.snap, prefs.size)]; apply(); paint(); };
         const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); paint(); };
@@ -341,6 +388,8 @@ export function createLayout(api, comp) {
     }
     return {
         open, close,
+        size: id => sizeOf(saved, id),
+        setSize(id, v) { saved.sizes = { ...saved.sizes, [id]: pieceSize(v) }; try { api.preferences.set(PREF, saved); } catch {} apply(); },
         dispose() {
             offAppend(); offMap(); clearInterval(timer); window.removeEventListener('keydown', onKey, true);
             if (typeof offMenu === 'function') offMenu();

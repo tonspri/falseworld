@@ -9,8 +9,13 @@
 import { NO_CURSOR } from './cursor.js';
 import { portrait } from './sprite.js';
 import { startScene } from './scene.js';
+import { skyFor } from './skies.js';
 
 export const PAGE = 8; // characters on the stage at once
+// The game says 15 slots plus 15 premium ones, but its server refuses to make a character past slot 15.
+// shortcut: 15 is the app's own limit (rAthena MAX_CHARS), change it here if the app raises that
+const SLOTS = 15;
+export const slotCount = v => Math.max(Math.min(v.maxSlots, SLOTS), ...v.characters.map(c => c.slot + 1));
 
 // Classes to look at on the create screen: [job id, name, text, advances, [skill id name, skill name, what it does] x3].
 // row: 0 = back row (smaller, further away), 1 = front row; x = across the lineup.
@@ -127,7 +132,7 @@ input.name:focus { border-color: #3a7be0; }
 .grid button:hover { border-color: #5a606d; } .grid button.on { border-color: #e8b84b; box-shadow: 0 0 0 1px #e8b84b inset; }
 .grid canvas { width: 100%; height: 100%; image-rendering: pixelated; }
 .grid button em { position: absolute; right: 4px; bottom: 2px; font-style: normal; font-size: 9px; color: #6b7180; }
-.races { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; }
+.races { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; }
 .races button { padding: 4px 12px 4px 6px; display: flex; align-items: center; gap: 6px; border-radius: 4px; background: #fff; border: 1px solid #b9c6da; color: #23262f; font: 600 12px "Segoe UI", system-ui, sans-serif; }
 .races button i { width: 14px; height: 14px; border-radius: 3px; background: #5fa55a; }
 .races button.on { border-color: #3a7be0; color: #3a7be0; box-shadow: 0 0 0 1px #3a7be0 inset; }
@@ -148,13 +153,13 @@ function fitCanvas(c) {
 const spot = (x, row, boxH) => ({ left: x * 100, feet: ROWS[row].y * boxH, tall: 78 * ROWS[row].scale });
 
 // The scene canvas lives outside render(): it keeps running while the panels are rebuilt.
-function sceneHost(root, state) {
-    if (!state.sky) { state.sky = document.createElement('canvas'); state.sky.className = 'sky'; state.stop = startScene(state.sky); }
+function sceneHost(root, state, sky) {
+    if (!state.sky) { state.sky = document.createElement('canvas'); state.sky.className = 'sky'; state.stop = startScene(state.sky, sky); }
     root.querySelector('.scr').prepend(state.sky);
 }
 
 // ---------------------------------------------------------------- character select
-export function selectScreen(api, busy = () => false, back = v => v.exit()) {
+export function selectScreen(api, busy = () => false, back = v => v.exit(), sky = () => null) {
     let v = null, page = 0, dir = 0, stages = [], keyOff = null, wiring = null;
     const scene = {};
     const lookOf = c => ({ ...c.look, job: c.job, sex: c.sex });
@@ -163,16 +168,16 @@ export function selectScreen(api, busy = () => false, back = v => v.exit()) {
         const root = v.root;
         for (const s of stages) s.dispose();
         stages = [];
-        const total = Math.max(v.maxSlots, ...v.characters.map(c => c.slot + 1)); // some servers count extra slots past maxSlots
+        const total = slotCount(v);
         const pages = Math.max(1, Math.ceil(total / PAGE));
         page = Math.min(page, pages - 1);
-        if (v.index >= 0 && Math.floor(v.index / PAGE) !== page && !wiring) page = Math.floor(v.index / PAGE);
+        if (v.index >= 0 && Math.floor(v.index / PAGE) !== page && !wiring) page = Math.min(pages - 1, Math.floor(v.index / PAGE));
         const first = page * PAGE, slots = Array.from({ length: Math.min(PAGE, total - first) }, (_, i) => first + i);
         const bySlot = new Map(v.characters.map(c => [c.slot, c]));
         const sel = v.selected;
         const xs = slots.map((_, i) => (i + 0.5) / slots.length);
         const boxH = innerHeight * 0.36;
-        root.innerHTML = `<style>${CSS}${NO_CURSOR}</style><div class="scr select">
+        root.innerHTML = `<style>${CSS}${sky()?.css || ''}${NO_CURSOR}</style><div class="scr select">
             <div class="title"><h1>Select character</h1><p>${v.characters.length} character${v.characters.length === 1 ? '' : 's'}, ${total} slots. Double-click a character or press Enter to play.</p></div>
             <div class="lineup"><canvas class="stage line back"></canvas><canvas class="stage line front"></canvas>
                 ${slots.map((s, i) => { const c = bySlot.get(s), p = spot(xs[i], i % 2, boxH); return `<div class="slot${c ? '' : ' empty'}${s === v.index ? ' on' : ''}${c?.deletePending ? ' del' : ''}" data-slot="${s}" style="left:${p.left}%;top:${p.feet - p.tall - 8}px"><i></i>${c ? esc(c.name) : 'Empty slot'}</div>
@@ -194,7 +199,7 @@ export function selectScreen(api, busy = () => false, back = v => v.exit()) {
                 ${sel?.deletePending ? '<button class="btn canceldel">Keep character</button><button class="btn red confirmdel">Delete now</button>' : ''}
                 <span style="flex:1"></span><button class="btn exit">Back</button></div>
                 <div class="note">${sel ? 'Arrow keys pick a character, Enter plays.' : 'Arrow keys pick a slot.'}</div></div></div>`;
-        sceneHost(root, scene);
+        sceneHost(root, scene, sky());
         const $ = s => root.querySelector(s);
         requestAnimationFrame(() => {
             if (!v || v.root !== root) return;
@@ -231,7 +236,7 @@ export function selectScreen(api, busy = () => false, back = v => v.exit()) {
     function onKey(e) {
         if (!v || busy()) return; // the game's prompt takes the keys
         if (e.key === 'Enter') { if (v.selected) v.play(); else v.create(); }
-        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = v.index + (e.key === 'ArrowRight' ? 1 : -1); if (n >= 0 && n < Math.max(v.maxSlots, ...v.characters.map(c => c.slot + 1))) { dir = 0; v.select(n); } }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = v.index + (e.key === 'ArrowRight' ? 1 : -1); if (n >= 0 && n < slotCount(v)) { dir = 0; v.select(n); } }
         else return;
         e.preventDefault(); e.stopPropagation();
     }
@@ -250,7 +255,7 @@ export function selectScreen(api, busy = () => false, back = v => v.exit()) {
 }
 
 // ---------------------------------------------------------------- character create
-export function createScreen(api, busy = () => false) {
+export function createScreen(api, busy = () => false, sky = () => null) {
     let v = null, st = null, stages = [], keyOff = null, heads = 0;
     const scene = {};
 
@@ -267,7 +272,7 @@ export function createScreen(api, busy = () => false) {
         const items = range ? Array.from({ length: Math.max(0, range.max - range.min + 1) }, (_, i) => range.min + i) : [];
         const boxH = innerHeight * 0.36;
         const lineup = doram ? [] : CLASSES.filter(c => c.row !== undefined);
-        root.innerHTML = `<style>${CSS}${NO_CURSOR}</style><div class="scr create">
+        root.innerHTML = `<style>${CSS}${sky()?.css || ''}${NO_CURSOR}</style><div class="scr create">
             <div class="title"><h1>Create character</h1><p>${doram ? 'A Doram starts as a Summoner.' : 'Every character starts as a Novice. Pick a class to see where yours can go.'}</p></div>
             ${v.races.length > 1 ? `<div class="races">${v.races.map(r => `<button data-job="${r.job}" class="${r.job === race.job ? 'on' : ''}"><i></i>${r.job === DORAM ? 'Doram' : 'Human'}</button>`).join('')}</div>` : ''}
             <div class="lineup"><canvas class="stage line back"></canvas><canvas class="stage line front"></canvas>
@@ -284,7 +289,7 @@ export function createScreen(api, busy = () => false) {
                 <div class="grid">${items.map(n => `<button data-pick="${n}" class="${(st.tab === 'hair' ? st.hair : st.hairColor) === n ? 'on' : ''}"><canvas width="128" height="128"></canvas><em>${n}</em></button>`).join('')}</div></div>
             <div class="panel bottom"><h6>Name</h6><div class="row"><input class="name" maxlength="23" placeholder="Character name" spellcheck="false">
                 <button class="btn cancel">Cancel</button><button class="btn blue make">Create</button></div><div class="err"></div></div></div>`;
-        sceneHost(root, scene);
+        sceneHost(root, scene, sky());
         const input = root.querySelector('input.name');
         input.value = name;
         root.querySelector('.grid').scrollTop = scroll;
@@ -358,7 +363,8 @@ export function createScreen(api, busy = () => false) {
     };
 }
 
-export function createCharScreens(api) {
+export function createCharScreens(api, own) {
+    const sky = () => skyFor(own.get('charSky'), own.get('look'));
     if (typeof api.screens?.replace !== 'function' || (api.screens.supported && !api.screens.supported())) return () => {};
     // The game's pop-ups (Back's "quit?" prompt, name errors) must show above our screen layer (9700).
     const popups = new Set();
@@ -385,7 +391,7 @@ export function createCharScreens(api) {
         }),
         api.on('ui:remove', c => popups.delete(c.host)),
     ];
-    try { offs.push(api.screens.replace('charSelect', selectScreen(api, busy, back))); } catch (e) { console.error('[falseworld] character select', e); }
-    try { offs.push(api.screens.replace('charCreate', createScreen(api, busy))); } catch (e) { console.error('[falseworld] character create', e); }
+    try { offs.push(api.screens.replace('charSelect', selectScreen(api, busy, back, sky))); } catch (e) { console.error('[falseworld] character select', e); }
+    try { offs.push(api.screens.replace('charCreate', createScreen(api, busy, sky))); } catch (e) { console.error('[falseworld] character create', e); }
     return () => { for (const off of offs) if (typeof off === 'function') off(); };
 }

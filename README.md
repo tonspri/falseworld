@@ -36,7 +36,29 @@ Current, Starlight, White Guild, Traveller's Journal, Valhalla and Classic. Swit
 
 <img src="docs/5-looks.png" width="720" alt="The Equipment window in all six looks">
 
-There's more: Inventory, Status with a points preview, Skills, Party, chat channels, an Auction house over every open shop, a World Map you can warp from, layout presets and character select. The [full guide](mod/README-v0.20.2.md) covers each window.
+## Make the screen yours
+
+Press Esc and pick Edit layout: drag a box to move a piece, or its gold corner to resize it. Settings, Layout and size, also has a Skill bar size slider and compact windows.
+
+<img src="docs/howto-resize.gif" width="720" alt="Edit layout: the player info is resized by its corner, reset with a double-click, then the skill bar is made larger">
+
+## How to
+
+**Choose which quests stay on screen.** Click Tracking (or Alt+U), pick a quest, then Untrack or Track.
+
+<img src="docs/howto-tracker.gif" width="720" alt="Untracking and tracking a quest, drawing the way to an NPC, and changing the tracker's text size">
+
+**Turn off the boxes on NPC names.** Settings, Names: Boxes, Plain text or Off.
+
+<img src="docs/howto-npc-names.gif" width="720" alt="NPC names switched from boxes to plain text, then off">
+
+**Change the sky behind your characters.** Settings, Look, Character screens.
+
+<img src="docs/howto-night-skies.gif" width="720" alt="Character select with the Charcoal, Moonlit, Aurora and Light skies">
+
+## And more
+
+There's more: Inventory, Status with a points preview, Skills, Party, chat channels, an Auction house over every open shop, a World Map you can warp from, layout presets and character select. The [full guide](mod/README-v0.22.1.md) covers each window.
 
 ## Install
 
@@ -50,7 +72,7 @@ Needs app 1.7.4 or newer. It works on a normal player account.
 
 - Tested in play on renewal. Pre-renewal is allowed but hasn't been played.
 - [Dynamic Item Info](https://github.com/tonspri/dynamic-item-info) restyles some of the same windows. From v0.8.1 it steps aside by itself while Falseworld is on. With an older version, update it or turn one of the two off.
-- More in the [guide](mod/README-v0.20.2.md#known-limits).
+- More in the [guide](mod/README-v0.22.1.md#known-limits).
 
 ## Support
 

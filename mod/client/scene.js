@@ -11,12 +11,13 @@ export function gridRows(h, horizon = HORIZON, rows = 18) {
     return out.filter(y => y <= h && y > top);
 }
 
-function paintBack(c, w, h) {
+function paintBack(c, w, h, sky) {
+    if (sky) return sky.paint(c, w, h, gridRows);
     const g = c.getContext('2d');
     const top = h * HORIZON;
-    const sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#aac3ea'); sky.addColorStop(HORIZON, '#e3ecf9'); sky.addColorStop(0.55, '#e8eff9'); sky.addColorStop(1, '#cfdcf1');
-    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    const day = g.createLinearGradient(0, 0, 0, h);
+    day.addColorStop(0, '#aac3ea'); day.addColorStop(HORIZON, '#e3ecf9'); day.addColorStop(0.55, '#e8eff9'); day.addColorStop(1, '#cfdcf1');
+    g.fillStyle = day; g.fillRect(0, 0, w, h);
     const glow = g.createRadialGradient(w / 2, h * 0.38, 0, w / 2, h * 0.38, Math.max(w, h) * 0.55);
     glow.addColorStop(0, 'rgba(255,255,255,.55)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = glow; g.fillRect(0, 0, w, h);
@@ -32,8 +33,9 @@ function paintBack(c, w, h) {
     }
 }
 
-// Starts the scene on a canvas that fills its parent. Returns stop().
-export function startScene(canvas) {
+// Starts the scene on a canvas that fills its parent; sky: one of skies.js, or the pale one. Returns stop().
+export function startScene(canvas, sky = null) {
+    const speck = sky?.speck || '58,112,226';
     const back = document.createElement('canvas');
     const specks = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 3.2, v: 0.006 + Math.random() * 0.018, d: (Math.random() - 0.5) * 0.004, a: 0.2 + Math.random() * 0.5, p: Math.random() * 6.28 }));
     let raf = 0, last = performance.now(), w = 0, h = 0;
@@ -42,14 +44,14 @@ export function startScene(canvas) {
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
         const r = canvas.getBoundingClientRect();
         const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
-        if (W !== w || H !== h) { w = canvas.width = back.width = W; h = canvas.height = back.height = H; paintBack(back, w, h); }
+        if (W !== w || H !== h) { w = canvas.width = back.width = W; h = canvas.height = back.height = H; paintBack(back, w, h, sky); }
         const g = canvas.getContext('2d');
         g.drawImage(back, 0, 0);
         for (const s of specks) {
             s.y -= s.v * dt; s.x += s.d * dt; s.p += dt;
             if (s.y < -0.02) { s.y = 1.02; s.x = Math.random(); }
-            g.fillStyle = `rgba(58,112,226,${s.a * (0.75 + 0.25 * Math.sin(s.p * 1.7))})`;
-            g.shadowColor = 'rgba(58,112,226,.6)'; g.shadowBlur = s.r * 2;
+            g.fillStyle = `rgba(${speck},${s.a * (0.75 + 0.25 * Math.sin(s.p * 1.7))})`;
+            g.shadowColor = `rgba(${speck},.6)`; g.shadowBlur = s.r * 2;
             g.beginPath(); g.arc(s.x * w, s.y * h, s.r, 0, 6.283); g.fill();
         }
         g.shadowBlur = 0;

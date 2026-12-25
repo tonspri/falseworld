@@ -1,4 +1,4 @@
-# Falseworld v0.20.2
+# Falseworld v0.22.1
 
 The game's windows in a new charcoal and gold look. Settings, Look offers five more looks: Starlight, White Guild, Traveller's Journal, Valhalla and Classic. A quest tracker with every active quest in full, objectives, kill counts with progress bars, a route button per place and a warp button to the quest's NPC; the route on the ground is an animated arrow that flows toward where you are going; a larger, sharp minimap that follows your screen size; a compact player frame with your character's face, HP, SP, EXP, weight and zeny; round menu buttons; a hotbar of dark tiles with each slot's hotkey; quest details at a click with the quest's iRO Wiki page in a game window; a Status window with a stat radar and a points preview; new character select and create screens; NPC dialogs with the NPC drawn large and its name in a tab; a charcoal Escape menu; warper NPCs as a Traveller Passport of map stamps; NPC name pills; an Edit layout mode with Guild Wars 2, World of Warcraft and Diablo 4 presets and your own saved layouts; the map's name under the minimap; a Gray map; a Commands window with every server command; a ping pill; a movable Cash Shop and DB button; and a charcoal frame on every other window and the chat box.
 
@@ -46,7 +46,7 @@ Open Status as usual (Alt+A or the Status button). The new window shows each sta
 NPC dialogs and their response lists are charcoal with text buttons (Next in gold); dark text colours are lifted so they read on the dark box. The Escape menu is a list of text buttons with Resume game in gold. The minimap's small buttons are round and the map's name shows under it. A ping pill sits at the top centre.
 
 ## Character select
-Your characters stand in two staggered rows on a light stage (a pale sky, a grid floor running to the horizon, small blue specks drifting up), each with a name pill; click one to pick it (it shows large in the middle, turn it with the arrows) and see its job, levels, HP and SP, stats, zeny and where you last were. Play (or double-click, or Enter), Create character on an empty slot, Delete (the game's own delete rules and waiting time apply; a character waiting to be deleted can be kept or deleted now), Back. Arrow keys move between slots; more than 8 slots page with ‹ ›.
+Your characters stand in two staggered rows on a stage with a sky, a grid floor running to the horizon and small specks drifting up. Settings, Look, Character screens picks the sky: Light, Charcoal, Moonlit or Aurora; Auto follows your look. It shows the 15 slots your server really gives, each with a name pill; click one to pick it (it shows large in the middle, turn it with the arrows) and see its job, levels, HP and SP, stats, zeny and where you last were. Play (or double-click, or Enter), Create character on an empty slot, Delete (the game's own delete rules and waiting time apply; a character waiting to be deleted can be kept or deleted now), Back. Arrow keys move between slots; more than 8 slots page with ‹ ›.
 
 ## Character create
 The same scene, with the classes a Novice can become standing on it: Super Novice, Taekwon, Thief, Merchant, Ninja and Gunslinger at the back, Archer, Swordman, Mage and Acolyte at the front, all wearing your chosen hair, colour and sex. Click one (or the Novice in the middle) to read about it on the left: what it does, what it advances to and three signature skills with their icons from the game. Your new character still starts as a Novice. Human or Doram at the top when the server offers both (a Doram starts as a Summoner). On the right, Male or Female, then a hairstyle and hair colour from grids of real head pictures, all the same size. The preview in the middle shows your character as it will look; turn it with the arrows. Type a name and Create (or Enter); Cancel (or Esc) goes back.
@@ -65,10 +65,13 @@ The panel on the right has:
 - Every HUD piece, grouped (You, Combat, World, Chat & system, Alerts): untick to hide; "not showing" means the game hasn't opened it right now. The clock starts hidden.
 - **Undo** (or Ctrl+Z), **Revert** (back to how it was when you opened the editor), **Reset all**, and **Done** to keep it. Esc leaves without saving.
 
-Escape menu → Edit layout. A grid covers the screen and every HUD piece gets a gold box: drag it where you want it (it snaps to the grid; turn Snap off for free placement). Untick a piece to hide it. Reset puts everything back, Cancel leaves without changes, Save keeps your layout (also after a restart).
+Escape menu → Edit layout. A grid covers the screen and every HUD piece gets a gold box: drag it where you want it (it snaps to the grid; turn Snap off for free placement). Untick a piece to hide it. To resize a piece, drag the small square on its box's corner (60% to 200%; double-click it for the normal size). The minimap's size is in Settings, Layout and size, next to the skill bar's; the chat box is resized by its edges while you play; party frames keep their size. Reset puts everything back, Cancel leaves without changes, Save keeps your layout (also after a restart).
 
-## NPC name pills
-A small charcoal label with each nearby NPC's name floats over its head.
+## NPC names
+Each nearby NPC's name floats over its head. Settings, Names: Boxes (a small label with an icon), Plain text or Off. The codes after a # in some names are left out.
+
+## Compact windows
+Settings, Layout and size, Compact windows makes Status, Equipment and Inventory about 300 pixels wide each. Equipment then shows pictures without item names (point at one for its name), and Status leaves out the radar.
 
 ## Movable buttons
 The Cash Shop button and the In-game Database's DB button now sit just left of the larger minimap. Drag either one anywhere: it stays there, also after a restart. A plain click opens them as before.
@@ -99,7 +102,7 @@ Menu → Character → Costumes. The costumes this character carries, by slot: c
 Levels and costumes count for the character you open the window with; kills count from this version on, for the whole account. **Other players' auras** hides theirs on your screen.
 
 ## Resizing windows
-Drag the striped corner of Inventory, Storage, Equipment or Skill tree, or the chat box's top edge, right edge or top right corner, to any size. Double-click for the normal size. Sizes are kept. The skill bar steps aside, or above the chat, when the two would overlap.
+Drag the striped corner of Inventory, Storage, Status, Equipment or Skill tree, or the chat box's top edge, right edge or top right corner, to any size. Double-click for the normal size. Sizes are kept. The skill bar steps aside, or above the chat, when the two would overlap.
 
 ## The minimap
 Sharp, with its buttons down its left side, the map's name and your buffs under it, then the quest tracker. Set its size (100–400%) in the mod's settings, or turn it off. It follows your window size.
@@ -144,8 +147,8 @@ During a run only Survivor's own HUD shows, with your buffs under its Pause butt
 - Fourth-class traits (POW, STA...) stay in the game's own Status window.
 - The Status preview shows the change to Hit, Flee and Critical; Attack, Defence and the rest change after Save.
 - Escape menu entries from other mods show their own title; one without a title keeps its own picture.
-- NPC name pills sit at one height for every NPC; very tall or small NPCs may have the label a bit off their head.
-- Dynamic Item Info also restyles the skill bar: turn one of them off, or the two looks mix.
+- NPC names sit at one height for every NPC; very tall or small NPCs may have the label a bit off their head.
+- Dynamic Item Info v0.8.1 or newer steps aside by itself while Falseworld is on. With an older one, update it or turn it off, or the two looks mix.
 - The route follows the game's own navigation, so it shows only where the game can find a way.
 - The game's old route pictures are made see-through, for all eight route styles.
 - Quests show once the game has loaded your quest list (on entering a map). Kill counts refresh when the game reports a kill.
