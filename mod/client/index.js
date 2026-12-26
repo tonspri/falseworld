@@ -24,6 +24,9 @@ import { createWebWindow } from './web.js';
 import { createCompact } from './compact.js';
 import { createStatus } from './status.js';
 import { createExtras, loadMapNames } from './extras.js';
+import { createHub } from './hub.js';
+import { hubPanel, PANEL_CSS } from './hub-panel.js';
+import { hubWindow } from './hub-window.js';
 import { createTravel } from './travel.js';
 import { createLayout } from './layout.js';
 import { createNames } from './names.js';
@@ -216,7 +219,7 @@ export default function falseworld(params = {}, api) {
     const pct = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : d);
     const hex = String(params.route_color || '').match(/^#?([0-9a-f]{6})$/i)?.[1] || 'f6e27a';
     // the settings you change in the game (Settings window); they start from the mod manager's values
-    const own = createOwn(api, { ...CHAT_DEFAULTS, ...GRAY_DEFAULTS, look: 'now', charSky: 'auto', compact: false, escape: 'menu', gear: 'chat', routeOn: true, routeColor: `#${hex.toLowerCase()}`, routeOpacity: pct(params.route_opacity, 100), routeSpeed: pct(params.route_speed, 100),
+    const own = createOwn(api, { ...CHAT_DEFAULTS, ...GRAY_DEFAULTS, hubPanel: true, look: 'now', charSky: 'auto', compact: false, escape: 'menu', gear: 'chat', routeOn: true, routeColor: `#${hex.toLowerCase()}`, routeOpacity: pct(params.route_opacity, 100), routeSpeed: pct(params.route_speed, 100),
         routeSize: pct(params.route_size, 100), routeSpacing: pct(params.route_spacing, 100), mapColor: '#4fc3ff', mapLine: 3, pingOn: true, pingKey: String(params.ping_key || 'Middle Click').trim() || 'Middle Click', minimap: pct(params.minimap_size, 0), latency: true, cooldowns: true, stockOn: true, stockAmmo: 100, stockHeal: 10, windowKeys: {} });
 
     // The route stays drawn while the client still shows one (its target text goes away on arrival or close).
@@ -256,13 +259,15 @@ export default function falseworld(params = {}, api) {
     if (params.map_pings !== false) { const p = createPing(api, comp, { key: () => own.get('pingKey'), on: () => own.get('pingOn') }); offs.push(() => p.dispose()); }
     const auction = createAuction(api, comp);
     offs.push(() => auction.dispose());
+    const hub = createHub(api), hubWin = hubWindow(api, hub);
+    offs.push(() => { hubWin.dispose(); hub.dispose(); });
     const others = createOtherAuras(api), costumes = createCostumes(api, comp, others);
     offs.push(() => { sets.dispose(); costumes.dispose(); others.dispose(); });
     if (params.windows !== false) {
         const status = () => basic('info');
         offs.push(createBags(api, comp), createEquipment(api, comp, { gear: sets.toggle, status, costumes: costumes.effects }), createSkills(api, comp), createParty(api, comp));
     }
-    if (params.player_frame !== false) offs.push(createPlayerFrame(api, comp, names, { 'fw:page': looks.openPage, 'fw:gearset': sets.toggle, 'fw:costume': costumes.toggle, 'fw:auction': auction.toggle, 'fw:commands': commands.toggle, option: () => settings.open() }));
+    if (params.player_frame !== false) offs.push(createPlayerFrame(api, comp, names, { 'fw:page': looks.openPage, 'fw:gearset': sets.toggle, 'fw:costume': costumes.toggle, 'fw:auction': auction.toggle, 'fw:hub': hubWin.toggle, 'fw:commands': commands.toggle, option: () => settings.open() }));
     if (params.hotbar !== false) offs.push(createHotbar(api, comp));
     if (params.movable_buttons !== false) offs.push(createMovables(api, comp));
     if (params.windows !== false || params.chat !== false) offs.push(createSkins(api, comp, { frames: params.windows !== false, chat: params.chat !== false }));
@@ -271,7 +276,7 @@ export default function falseworld(params = {}, api) {
     offs.push(createCompact(api, own));
     if (params.resize !== false) offs.push(createSizes(api, { bags: params.windows !== false, own }));
     offs.push(createExtras(api, comp, { npc: params.windows !== false, escape: params.windows !== false, minimap: params.minimap !== false, ping: params.ping !== false, own }));
-    if (params.tracker !== false) offs.push(tracker(params, api, comp, loadMapNames, ways, t => { tracking = t; }, { rewards, nav }));
+    if (params.tracker !== false) offs.push(tracker(params, api, comp, loadMapNames, ways, t => { tracking = t; }, { rewards, nav, hub: { hub, open: hubWin.toggle, own } }));
     if (params.travel !== false) offs.push(createTravel(api, comp, loadMapNames, { mapSize, onPicture }));
     if (params.npc_dialog !== false) offs.push(createDialog(api, comp, names));
     if (params.char_screens !== false) offs.push(createCharScreens(api, own));
@@ -280,7 +285,7 @@ export default function falseworld(params = {}, api) {
     const latency = async () => { const t = performance.now(); await api.server.request('falseworld', 'ping', { timeout: 5000 }); return Math.round(performance.now() - t); };
     const hud = createHideHud();
     // the windows a key of your own can open (Settings, Keyboard, Our windows)
-    const WINDOWS = [['quests', 'Quests', () => tracking?.quests?.()], ['rewards', 'Rewards to claim', () => tracking?.quests?.('claim')], ['navigation', 'Navigation', () => nav?.toggle()], ['gear', 'Gear sets', sets.toggle], ['costumes', 'Costumes', costumes.toggle], ['auction', 'Auction house', auction.toggle], ['commands', 'Commands', commands.toggle], ['settings', 'Settings', () => (settings.isOpen() ? settings.close() : settings.open())], ['hud', 'Hide the interface', hud.toggle]];
+    const WINDOWS = [['quests', 'Quests', () => tracking?.quests?.()], ['rewards', 'Rewards to claim', () => tracking?.quests?.('claim')], ['navigation', 'Navigation', () => nav?.toggle()], ['gear', 'Gear sets', sets.toggle], ['costumes', 'Costumes', costumes.toggle], ['auction', 'Auction house', auction.toggle], ['hub', 'Adventure Hub', hubWin.toggle], ['commands', 'Commands', commands.toggle], ['settings', 'Settings', () => (settings.isOpen() ? settings.close() : settings.open())], ['hud', 'Hide the interface', hud.toggle]];
     offs.push(createKeys(own, WINDOWS), createCooldowns(api, own), createStock(api, own), hud.dispose);
     settings = createSettings(api, comp, own, { windows: WINDOWS, names, others, commands, gray: gray.supported(), tracker: () => tracking, layout: layout.open, barSize: { get: () => Math.round(layout.size('hotbar') * 100), set: v => layout.setSize('hotbar', v / 100), def: 100 }, latency, pings: params.map_pings !== false, latencyPill: params.ping !== false });
     offs.push(() => settings.dispose());
@@ -320,7 +325,7 @@ function minimap(own, api, comp) {
     return () => { offAppend(); offRemove(); window.removeEventListener('resize', resize); for (const c of done) reset(c); };
 }
 
-function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav }) {
+function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav, hub }) {
     const quietNav = params.quiet_navigation !== false;
 
     const prefs = { ...DEFAULTS, ...api.preferences.get(PREFS, {}) };
@@ -346,7 +351,7 @@ function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav }) {
     const host = document.createElement('div');
     const shadow = host.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = STYLE + NO_CURSOR;
+    style.textContent = STYLE + PANEL_CSS + NO_CURSOR;
     const box = document.createElement('div');
     box.className = 'fw-tracker';
     box.innerHTML = `
@@ -362,7 +367,7 @@ function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav }) {
             <button class="toggle s-outline">Text outline <i></i></button>
             <button class="restore" hidden></button>
         </div>
-        <div class="info" hidden></div><div class="body"><div class="going" hidden></div><div class="list"></div><p class="empty">No active quests. Quests you take show up here, with a route to where they send you.</p></div>`;
+        <div class="info" hidden></div><div class="body"><div class="hubbox" hidden></div><div class="going" hidden></div><div class="list"></div><p class="empty">No active quests. Quests you take show up here, with a route to where they send you.</p></div>`;
     shadow.append(style, box);
     host.style.display = 'none'; // shown once a map is entered, not over the login screens
     document.body.append(host);
@@ -396,10 +401,11 @@ function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav }) {
         const top = Math.max(0, Math.min(window.innerHeight - Math.min(h, 60), prefs.y ?? under));
         box.style.top = `${top}px`;
         // end above the menu buttons at the bottom right, also with the settings or a route open above the list
-        const above = $('.settings').offsetHeight + $('.going').offsetHeight;
+        const above = $('.settings').offsetHeight + $('.going').offsetHeight + ($('.hubbox').offsetHeight ? $('.hubbox').offsetHeight + 7 : 0);
         $('.list').style.maxHeight = `max(120px, calc(${window.innerHeight - top - 150}px / var(--fw-piece, 1) - ${above}px))`;
     }
-    const grows = new ResizeObserver(place); grows.observe($('.settings')); grows.observe($('.going'));
+    const grows = new ResizeObserver(place); for (const s of ['.settings', '.going', '.hubbox']) grows.observe($(s));
+    const offHub = hubPanel($('.hubbox'), hub);
     for (const [key, sel] of [['opacity', '.s-opacity'], ['font', '.s-font'], ['width', '.s-width']])
         $(sel).addEventListener('input', e => { prefs[key] = Number(e.target.value); save(); applyLook(); });
     $('.s-outline').addEventListener('click', () => { prefs.outline = !prefs.outline; save(); applyLook(); });
@@ -817,6 +823,14 @@ function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav }) {
     // other windows of ours ask for a route too (the Auction house's "Show the way")
     // (the one already running stays: a second click on its link would make the game close it)
     const asked = e => { if (e.detail?.info && !(live === e.detail.info && shown(comp('Navigation')?.host))) route(e.detail.info, e.detail.name || ''); };
+    const follow = e => {
+        const d = e.detail; probe(); d.found = [...quests.values()].filter(q => d.ids.includes(q.id)).map(q => ({ id: q.id, title: plain(table?.get(q.id)?.title) || q.title || `Quest ${q.id}` }));
+        if (!d.show) return;
+        prefs.untracked = prefs.untracked.filter(id => id !== d.show); prefs.off = prefs.folded = false; save(); applyLook(); render();
+        const el = $(`.quest[data-id="${d.show}"]`); if (!el) return;
+        el.scrollIntoView({ block: 'nearest' }); el.animate([{ background: 'rgba(240,181,74,.55)' }, { background: 'transparent' }], { duration: 2600, easing: 'ease-in' });
+    };
+    addEventListener('falseworld:follow', follow);
     addEventListener('falseworld:route', asked);
     addEventListener('falseworld:stop', stop);
     ready({ prefs, look() { save(); applyLook(); qwin?.render(); }, quests: qwin && (page => { if (qwin.isOpen()) return qwin.close(); probe(); qwin.open({ page: page || 'active' }); }) });
@@ -825,7 +839,7 @@ function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav }) {
     render();
 
     return () => {
-        clearInterval(timer); clearInterval(fast); clearTimeout(pending); removeEventListener('falseworld:route', asked); removeEventListener('falseworld:stop', stop);
+        clearInterval(timer); clearInterval(fast); clearTimeout(pending); removeEventListener('falseworld:route', asked); removeEventListener('falseworld:follow', follow); offHub(); removeEventListener('falseworld:stop', stop);
         offAppend(); offRemove(); offMap();
         for (const o of observers.values()) o.disconnect();
         for (const [root, mine] of sheets) root.adoptedStyleSheets = root.adoptedStyleSheets.filter(s => ![...mine.values()].includes(s));

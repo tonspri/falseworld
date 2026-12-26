@@ -1,6 +1,6 @@
-# Falseworld v0.22.1
+# Falseworld v0.23.0
 
-The game's windows in a new charcoal and gold look. Settings, Look offers five more looks: Starlight, White Guild, Traveller's Journal, Valhalla and Classic. A quest tracker with every active quest in full, objectives, kill counts with progress bars, a route button per place and a warp button to the quest's NPC; the route on the ground is an animated arrow that flows toward where you are going; a larger, sharp minimap that follows your screen size; a compact player frame with your character's face, HP, SP, EXP, weight and zeny; round menu buttons; a hotbar of dark tiles with each slot's hotkey; quest details at a click with the quest's iRO Wiki page in a game window; a Status window with a stat radar and a points preview; new character select and create screens; NPC dialogs with the NPC drawn large and its name in a tab; a charcoal Escape menu; warper NPCs as a Traveller Passport of map stamps; NPC name pills; an Edit layout mode with Guild Wars 2, World of Warcraft and Diablo 4 presets and your own saved layouts; the map's name under the minimap; a Gray map; a Commands window with every server command; a ping pill; a movable Cash Shop and DB button; and a charcoal frame on every other window and the chat box.
+The game's windows in a new charcoal and gold look. An Adventure Hub with every instance and daily: what is ready, a warp there, and how to unlock the rest. Settings, Look offers five more looks: Starlight, White Guild, Traveller's Journal, Valhalla and Classic. A quest tracker with every active quest in full, objectives, kill counts with progress bars, a route button per place and a warp button to the quest's NPC; the route on the ground is an animated arrow that flows toward where you are going; a larger, sharp minimap that follows your screen size; a compact player frame with your character's face, HP, SP, EXP, weight and zeny; round menu buttons; a hotbar of dark tiles with each slot's hotkey; quest details at a click with the quest's iRO Wiki page in a game window; a Status window with a stat radar and a points preview; new character select and create screens; NPC dialogs with the NPC drawn large and its name in a tab; a charcoal Escape menu; warper NPCs as a Traveller Passport of map stamps; NPC name pills; an Edit layout mode with Guild Wars 2, World of Warcraft and Diablo 4 presets and your own saved layouts; the map's name under the minimap; a Gray map; a Commands window with every server command; a ping pill; a movable Cash Shop and DB button; and a charcoal frame on every other window and the chat box.
 
 ## How to use it
 Enable the mod, then Apply & restart (the warp button needs the server part). The tracker appears on the right, under the minimap, once you enter a map.
@@ -29,6 +29,15 @@ Alt+U (or Quests in the menu) opens it instead of the game's quest log; Alt+U, E
 - **Hidden**: quests you hid from the tracker; Track again brings one back.
 - **Questlines**: the official quests by where they start (Class quests, Prontera, Geffen, Payon...), each with its NPC, map and cell, whether you have it (Active, Done, On offer) and Show the way.
 - **Tracker** at the top right shows or hides the tracker on screen.
+
+## The Adventure Hub
+Every instance and every daily in one window: click **Adventure Hub** on top of the quest tracker, or menu, Adventure, Adventure Hub.
+- **Ready, Waiting, Locked**: what you can do now, what is resting and for how long, and what isn't open to you yet. The server answers for your character.
+- **Go there** takes you next to the NPC. The arrow shows the way on foot instead. Refused while dead, from maps you can't teleport out of, and for places that aren't open to you.
+- **How to unlock**: click a locked instance and Skia tells you the level it needs, which story to begin, with whom and where, and what comes after. She can show the way, or bring the quest up in your tracker when you already have it.
+- **Dailies** are sorted by area. "Ready" means no waiting time is left; an NPC may still want its own first quest.
+- Most instances need a party with you as its leader. A party of one is fine; Orc's Memory, Sealed Shrine, Endless Tower and Nidhoggur's Nest want two players.
+- Settings, Quest tracker, **Adventure Hub in the tracker** hides or shows the lines on top of the tracker.
 
 ## The hotbar
 The game's skill bar at the bottom centre: dark square tiles, each slot's hotkey in its corner (your own keys too), amounts at the bottom, and its rows side by side. The small button at its left shows how many rows are on and adds one each click (back to 1 after the last). The game's own key for rows works too. Drag-drop, hotkeys, cooldowns and right-click are the game's own.

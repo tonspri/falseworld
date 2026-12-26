@@ -56,6 +56,7 @@ export const MENU = [
     ['option', 'Settings', 'Esc', 'M6.4 1.5h3.2l.35 1.55c.42.16.81.38 1.16.64l1.52-.52 1.6 2.77-1.22 1.02c.07.32.11.66.11 1.01s-.04.69-.11 1.01l1.22 1.02-1.6 2.77-1.52-.52a5.3 5.3 0 0 1-1.16.64L9.6 14.5H6.4l-.35-1.55a5.3 5.3 0 0 1-1.16-.64l-1.52.52-1.6-2.77 1.22-1.02A4.7 4.7 0 0 1 2.88 8c0-.35.04-.69.11-1.01L1.77 5.97l1.6-2.77 1.52.52c.35-.26.74-.48 1.16-.64L6.4 1.5ZM8 6.15A1.85 1.85 0 1 0 8 9.85 1.85 1.85 0 0 0 8 6.15Z'],
     ['map', 'World map', '', 'M1.5 3.6 5.4 2l5.2 1.8 3.9-1.6v10.2l-3.9 1.6-5.2-1.8-3.9 1.6Zm4.4.1v8.4l4.2 1.4V5.1Z'],
     ['navigation', 'Navigation', '', 'M14.2 1.8 1.6 7.2l5 1.9 1.9 5Z'],
+    ['fw:hub', 'Adventure Hub', '', 'M2.4 14V7.4a5.6 5.6 0 0 1 11.2 0V14h-3.2V7.6a2.4 2.4 0 0 0-4.8 0V14ZM7.2 9.4h1.6V14H7.2Z'],
     ['fw:commands', 'Commands', '', 'M1.8 2.6h12.4v10.8H1.8Zm1.4 1.4v8h9.6V4Zm1 1.7 1-1 2.8 2.8-2.8 2.8-1-1L6 7.5Zm3.8 3.9h3.6v1.3H8Z'],
     ['fw:auction', 'Auction house', '', 'M2.2 6h11.6l-1 7.8H3.2Zm2.6-1.4a3.2 3.2 0 0 1 6.4 0H9.8a1.8 1.8 0 0 0-3.6 0Z'],
     ['mail', 'Mail', '', 'M1.8 3.4h12.4v9.2H1.8Zm1.4 1.3v.3L8 8.4 12.8 5v-.3Zm9.6 1.9L8 10 3.2 6.6v4.7h9.6Z'],
@@ -67,14 +68,14 @@ export const MENU = [
 ];
 const HIDDEN_BY_CLIENT = new Set(['battle', 'replay', 'tipbox', 'shortcut', 'agency']); // the client has no action for these
 // Our own rows: they drive the game's Equipment window (its Costume tab, its gear swap button).
-const OWN = ['fw:page', 'fw:costume', 'fw:gearset', 'fw:auction', 'fw:commands'];
+const OWN = ['fw:page', 'fw:costume', 'fw:gearset', 'fw:auction', 'fw:hub', 'fw:commands'];
 const MOD_ICON = 'M6 1.5h4v2.3a1.6 1.6 0 1 0 0 3.2v.5h3.5v4h-2.3a1.6 1.6 0 1 0-3.2 0v.5H4V8.5H1.7a1.6 1.6 0 1 1 0-3.2H4V1.5Z';
 // The bar as in RO Classic Plus: icon groups that each open a list; Settings alone after a divider.
 // Every button the Basic Info window has ends up somewhere (unknown ones in the last list).
 const GROUPS = [
     ['Character', 'info', ['fw:page', 'info', 'equip', 'fw:gearset', 'fw:costume', 'item', 'skill']],
     ['Social', 'party', ['party', 'guild', 'mail', 'fw:auction']],
-    ['Adventure', 'navigation', ['quest', 'map', 'navigation', 'fw:commands']],
+    ['Adventure', 'navigation', ['quest', 'fw:hub', 'map', 'navigation', 'fw:commands']],
     ['Collections', 'companion', ['companion', 'bank', 'attendance']],
     ['Records', 'achievment', ['achievment', 'repute']],
 ];

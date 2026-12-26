@@ -1,3 +1,9 @@
+# v0.23.0
+- New: the Adventure Hub. 43 instances and 221 dailies in one window, with what is ready, what is resting and for how long, a warp to each NPC and the way on foot.
+- Skia Nerius stands beside it. Click a locked instance and she tells you how to unlock it and where to begin; otherwise she has a tip now and then.
+- Its lines on top of the quest tracker show how much is ready and when the day starts over. Settings, Quest tracker hides them.
+- Needs Apply & restart: the hub has its own server part.
+
 # v0.22.1
 
 - Edit layout: slower double-clicks on a corner (up to half a second) also bring back the normal size.

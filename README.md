@@ -12,6 +12,12 @@ Kill counts, the next step, and a button that draws the way there on the ground.
 
 <img src="docs/1-tracker.png" width="720" alt="Quest tracker on the right, with yellow arrows on the ground leading from the character">
 
+## All your instances and dailies in one place
+
+The Adventure Hub lists 43 instances and 221 dailies: what's ready, what's resting and for how long, and a button that takes you there. Click a locked instance and Skia tells you how to unlock it.
+
+<img src="docs/howto-adventure-hub.gif" width="720" alt="Opening the Adventure Hub from the tracker, asking how to unlock an instance, browsing dailies and warping to an NPC">
+
 ## Claim rewards without walking back
 
 The Quests window hands in finished hunts and item quests, and lists the quests you can take now, nearest first. It checks what the quest's NPC would check.
@@ -58,7 +64,7 @@ Press Esc and pick Edit layout: drag a box to move a piece, or its gold corner t
 
 ## And more
 
-There's more: Inventory, Status with a points preview, Skills, Party, chat channels, an Auction house over every open shop, a World Map you can warp from, layout presets and character select. The [full guide](mod/README-v0.22.1.md) covers each window.
+There's more: Inventory, Status with a points preview, Skills, Party, chat channels, an Auction house over every open shop, a World Map you can warp from, layout presets and character select. The [full guide](mod/README-v0.23.0.md) covers each window.
 
 ## Install
 
@@ -70,9 +76,10 @@ Needs app 1.7.4 or newer. It works on a normal player account.
 
 ## Limits
 
+- The Adventure Hub is made for renewal.
 - Tested in play on renewal. Pre-renewal is allowed but hasn't been played.
 - [Dynamic Item Info](https://github.com/tonspri/dynamic-item-info) restyles some of the same windows. From v0.8.1 it steps aside by itself while Falseworld is on. With an older version, update it or turn one of the two off.
-- More in the [guide](mod/README-v0.22.1.md#known-limits).
+- More in the [guide](mod/README-v0.23.0.md#known-limits).
 
 ## Support
 
@@ -80,4 +87,4 @@ Needs app 1.7.4 or newer. It works on a normal player account.
 
 ## License
 
-[GPL-3.0](LICENSE). The quest data is generated from rAthena's scripts, which use the same licence. The fonts are under the [SIL Open Font License](mod/client/fonts/OFL.txt). No game art is included; it loads from your own client.
+[GPL-3.0](LICENSE). The quest and Adventure Hub data is generated from rAthena's scripts, which use the same licence. The fonts are under the [SIL Open Font License](mod/client/fonts/OFL.txt). No game art is included; it loads from your own client.
