@@ -43,6 +43,11 @@ const INVENTORY = `${GRID('InventoryV3')}
 #InventoryV3 .droplock { order: 0; } #InventoryV3 .compare { order: 1; } #InventoryV3 .deallock_on, #InventoryV3 .deallock_off { order: 1; }
 #InventoryV3 .droplock button, #InventoryV3 .compare button, #InventoryV3 .footer .deal_lock { width: 28px !important; height: 28px !important; background-color: var(--fw-wb-2b3036, #2b3036) !important; background-position: center !important; border: 1px solid var(--fw-wl-434852, #434852) !important; border-radius: 4px; cursor: pointer; }
 #InventoryV3 .droplock button:hover, #InventoryV3 .compare button:hover { border-color: var(--fw-wl-c9a749, #c9a749) !important; }
+/* a new item: the game lays a white picture under it; ours is a gold dot and edge */
+#InventoryV3 .content .item .new_item { inset: 0; width: auto; height: auto; background-image: none !important; border-radius: 3px; }
+#InventoryV3 .content .item .new_item[style*="url("] { box-shadow: inset 0 0 0 1px var(--fw-ws-dfbb50, #dfbb50); }
+#InventoryV3 .content .item .new_item[style*="url("]::after { content: ''; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--fw-wb-dfbb50, #dfbb50); }
+#InventoryV3 .footer.fw-tight { gap: 5px; } #InventoryV3 .footer.fw-tight .fw-chip { padding: 4px 6px; font-size: 11px; } #InventoryV3 .footer.fw-tight .fw-g { display: none; } #InventoryV3 .footer.fw-tight .fw-sort { margin-right: auto !important; }
 #InventoryV3 .sort { display: none !important; }
 #InventoryV3 .fw-sort { order: 2; } #InventoryV3 .footer .fw-g { order: 4; } #InventoryV3 .fw-chip { order: 5; }
 #InventoryV3 .footer div, #InventoryV3 .footer div button { position: relative !important; inset: auto !important; margin: 0 !important; }
@@ -155,12 +160,15 @@ function inventory(api, c, comp) {
     };
     const timer = setInterval(fill, 1000);
     fill();
-    return () => { clearInterval(timer); s.stop(); gap.remove(); weight.remove(); zeny.remove(); undo(); };
+    // a small window with a lot of zeny: the bottom row closes up
+    const foot = $('.footer'), narrow = new ResizeObserver(() => foot.classList.toggle('fw-tight', foot.clientWidth < 470));
+    narrow.observe(foot);
+    return () => { narrow.disconnect(); foot.classList.remove('fw-tight'); clearInterval(timer); s.stop(); gap.remove(); weight.remove(); zeny.remove(); undo(); };
 }
 
 // The game's Storage shows one of its 7 kinds at a time. Its item handlers look items up by number in the whole
 // storage, so we visit the kinds a tab of ours covers, one after the other, and put all their nodes back together.
-const TABS = [['All', [0, 1, 2, 3, 4, 5, 6]], ['Use', [0, 1]], ['Eqp', [2, 3, 4]], ['Etc', [6]], ['Cards', [5]]];
+const TABS = [['All', [0, 1, 2, 3, 4, 5, 6]], ['Use', [0, 1]], ['Eqp', [2, 3]], ['Ammo', [4]], ['Etc', [6]], ['Cards', [5]]];
 function storage(api, c) {
     const undo = adopt(c.root, STORAGE), $ = s => c.root.querySelector(s);
     const content = $('.content'), bar = $('td.tabs');

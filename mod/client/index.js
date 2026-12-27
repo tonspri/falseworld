@@ -22,6 +22,7 @@ import { createPlayerFrame, createHotbar, createMovables } from './hud.js';
 import { createSkins } from './skins.js';
 import { createWebWindow } from './web.js';
 import { createCompact } from './compact.js';
+import { createItemWidth } from './iteminfo.js';
 import { createStatus } from './status.js';
 import { createExtras, loadMapNames } from './extras.js';
 import { createHub } from './hub.js';
@@ -55,6 +56,7 @@ import { createWorldMap } from './worldmap.js';
 import { createAuction } from './auction.js';
 import { createOtherAuras } from './auras.js';
 import { createRewards } from './rewards.js';
+import { createGate } from './gate.js';
 import { createAchievements } from './achievements.js';
 import { createCooldowns, createHideHud, createKeys, createStock } from './helpers.js';
 
@@ -214,12 +216,14 @@ export function parseHunt(text) {
 
 export default function falseworld(params = {}, api) {
     if (api?.version !== 1) throw new Error('Falseworld requires client API 1');
+    const gate = createGate(api);
+    api = gate.api;   // from here on nothing reaches the server while you talk to an NPC
     const comp = (...names) => api.components.current().find(c => names.includes(c.name)) || null;
-    const offs = [];
+    const offs = [gate.dispose];
     const pct = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : d);
     const hex = String(params.route_color || '').match(/^#?([0-9a-f]{6})$/i)?.[1] || 'f6e27a';
     // the settings you change in the game (Settings window); they start from the mod manager's values
-    const own = createOwn(api, { ...CHAT_DEFAULTS, ...GRAY_DEFAULTS, hubPanel: true, look: 'now', charSky: 'auto', compact: false, escape: 'menu', gear: 'chat', routeOn: true, routeColor: `#${hex.toLowerCase()}`, routeOpacity: pct(params.route_opacity, 100), routeSpeed: pct(params.route_speed, 100),
+    const own = createOwn(api, { ...CHAT_DEFAULTS, ...GRAY_DEFAULTS, hubPanel: true, look: 'now', charSky: 'auto', compactStatus: false, compactEquipment: false, compactInventory: false, escape: 'menu', gear: 'chat', routeOn: true, routeColor: `#${hex.toLowerCase()}`, routeOpacity: pct(params.route_opacity, 100), routeSpeed: pct(params.route_speed, 100),
         routeSize: pct(params.route_size, 100), routeSpacing: pct(params.route_spacing, 100), mapColor: '#4fc3ff', mapLine: 3, pingOn: true, pingKey: String(params.ping_key || 'Middle Click').trim() || 'Middle Click', minimap: pct(params.minimap_size, 0), latency: true, cooldowns: true, stockOn: true, stockAmmo: 100, stockHeal: 10, windowKeys: {} });
 
     // The route stays drawn while the client still shows one (its target text goes away on arrival or close).
@@ -273,7 +277,7 @@ export default function falseworld(params = {}, api) {
     if (params.windows !== false || params.chat !== false) offs.push(createSkins(api, comp, { frames: params.windows !== false, chat: params.chat !== false }));
     if (params.status_window !== false) offs.push(createStatus(api, comp));
     if (params.windows !== false) offs.push(createWindows(api));
-    offs.push(createCompact(api, own));
+    offs.push(createCompact(api, own), createItemWidth(api));
     if (params.resize !== false) offs.push(createSizes(api, { bags: params.windows !== false, own }));
     offs.push(createExtras(api, comp, { npc: params.windows !== false, escape: params.windows !== false, minimap: params.minimap !== false, ping: params.ping !== false, own }));
     if (params.tracker !== false) offs.push(tracker(params, api, comp, loadMapNames, ways, t => { tracking = t; }, { rewards, nav, hub: { hub, open: hubWin.toggle, own } }));
@@ -508,7 +512,7 @@ function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav, hub }
         const now = [...quests.values()].map(q => `${q.id}:${q.hunts.map(h => h.n)}`).join();
         if (!qwin || (now === ripeFor && Date.now() - ripeAt < 30000)) return;
         ripeFor = now; ripeAt = Date.now();
-        rewards.check([...quests.keys()]);
+        rewards.check([...quests.keys()], true);
     }
 
     // ---- Routes: the client's own navigation, started from a link it already knows how to follow ----

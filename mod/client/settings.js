@@ -12,6 +12,7 @@ import { PRESET_NAMES, presetOf, setColour, setPreset } from './graymap.js';
 import { channelKey, channelKeys, typeLine } from './chat.js';
 import { SKY_NAMES } from './skies.js';
 import { NAME_STYLES } from './names.js';
+import { TALK } from './gate.js';
 
 const CSS = `
 .w { width: min(920px, 96vw); height: min(720px, 94vh); } .main { flex: 1; min-height: 0; display: flex; }
@@ -134,7 +135,7 @@ export function createSettings(api, comp, own, x) {
             ['layout', 'Layout and size', 'Where things sit and how big they are.', 7146, [
                 ['Layout', '', [bt('Edit layout', 'Move or resize any piece of the screen, hide it, or pick a ready layout.', 'Open', () => { win.close(); x.layout(); }), sw('Windows snap to each other', 'A window you drag sticks to the edge of the next one. Same as /window.', cmd('/window', () => kept('UI', 'windowmagnet', true)), { def: true })]],
                 ['Skill bar', '', [sl('Skill bar size', 'Every other piece can be resized in Edit layout: drag the corner of its box.', [60, 200, 5], x.barSize)]],
-                ['Windows', '', [sw('Compact windows', 'Smaller Status, Equipment and Inventory, for small screens or to keep more of the game in view.', mine('compact'))]],
+                ['Compact windows', 'For small screens, or to keep more of the game in view.', [sw('Compact Status', 'A smaller Status window, without the radar.', mine('compactStatus')), sw('Compact Equipment', 'A smaller Equipment window: pictures without the names.', mine('compactEquipment')), sw('Compact Inventory', 'A smaller Inventory.', mine('compactInventory'))]],
                 ['Minimap', '', [sl('Minimap size', 'All the way left follows your screen.', [75, 400, 25], { get: () => own.get('minimap') || 75, set: v => own.set('minimap', v <= 75 ? 0 : v), def: own.defaults.minimap || 75 }, { fmt: v => (v <= 75 ? 'Auto' : `${v}%`) })]]]],
             ['tracker', 'Quest tracker', 'The list of quests on the right.', 1083, [
                 ['Quest tracker', '', [sw('Show the tracker', 'Your quests, their counts and the way there.', { ...track('off', true), get: () => (T() ? !T().prefs.off : undefined), set: v => { const t = T(); if (t) { t.prefs.off = !v; t.look(); } } }), sw('Text outline', 'A dark edge around the letters, for bright maps.', track('outline', true)), sl('Background', '', [0, 100, 5], track('opacity', 80)), sl('Text size', '', [10, 20, 1], track('font', 12), { fmt: v => `${v} px` }), sl('Width', '', [200, 420, 10], track('width', 260), { fmt: v => `${v} px` }), sw('Adventure Hub in the tracker', 'On top of your quests: instances and dailies ready, and the time to the reset. Click its name to open the hub.', mine('hubPanel'))]]]],
@@ -193,7 +194,7 @@ export function createSettings(api, comp, own, x) {
     async function measure() {
         ms = null;
         if (page === 'net') draw();
-        try { ms = await x.latency(); } catch { say('The server did not answer.'); }
+        try { ms = await x.latency(); } catch (e) { say(e?.message === TALK ? TALK : 'The server did not answer.'); }
         if (page === 'net' && win.isOpen()) draw();
     }
 

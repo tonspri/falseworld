@@ -63,7 +63,7 @@ export function createStock(api, own) {
     async function look() {
         if (!inMap || !own.get('stockOn')) { box.innerHTML = ''; return; }
         let s = null;
-        try { s = parseStock(await api.server.request('falseworldstock', 'count', { timeout: 5000 })); } catch {}
+        try { s = parseStock(await api.server.request('falseworldstock', 'count', { timeout: 5000, auto: true })); } catch {}
         if (!s) return;
         if (s.heal) had = true;
         box.innerHTML = '';

@@ -5,6 +5,7 @@ import { NO_CURSOR } from './cursor.js';
 import { presence } from './leave.js';
 import { dodge } from './sizes.js';
 import { portrait } from './sprite.js';
+import { resting } from './gate.js';
 //
 // Player frame: the client's Basic Info window (BasicInfoV4 below 4th class, BasicInfoV5 at 4th class) keeps
 // receiving every update; it is hidden and our frame reads its fields (name, job, levels, HP/SP, exp %, weight,
@@ -389,15 +390,18 @@ export function createPlayerFrame(api, comp, names = null, openers = {}) {
         clearTimeout(faceTimer);
         let why = '';
         try {
-            const r = String(await api.server.request('falseworld', 'look', { timeout: 4000 }) ?? '').split('|');
+            const r = String(await api.server.request('falseworld', 'look', { timeout: 4000, auto: true }) ?? '').split('|');
             if (r[0] === 'ok') {
                 const look = { sex: Number(r[1]), hair: Number(r[2]) || 1, color: Number(r[3]) || 0, doram: r[4] === '1' };
                 const key = JSON.stringify(look);
-                if (key === lookKey) return;
-                if (await portrait($('.face'), look)) { lookKey = key; $('.portrait').classList.add('has-face'); return; }
+                if (key === lookKey) { $('.portrait').title = ''; return; }
+                if (await portrait($('.face'), look)) { lookKey = key; $('.portrait').classList.add('has-face'); $('.portrait').title = ''; return; }
                 why = 'head sprite not found';
             } else why = r.join('|');
-        } catch (e) { why = e?.message || String(e); }
+        } catch (e) {
+            if (resting(e)) { faceTimer = setTimeout(() => face(tries), 5000); return; }
+            why = e?.message || String(e);
+        }
         $('.portrait').title = `Face not loaded yet: ${why}`;
         if (tries > 1) faceTimer = setTimeout(() => face(tries - 1), 1500 * (7 - tries));
     }

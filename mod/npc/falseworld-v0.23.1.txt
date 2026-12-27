@@ -18,7 +18,7 @@
 //=   @falseworld <n> ping
 //=     -> ok   (read only: the ping pill times the round trip)
 //= Warp refused when: the quest isn't in your quest log or is finished, you are dead, you are on a map you can't
-//= teleport or warp out of (or a PvP, WoE or battleground map), or the place is a map you can't warp to.
+//= teleport or warp out of (or a PvP, WoE or battleground map), or the place is one of those, the jail or an instance map.
 //= Level 0, so every player can use it; every check is here.
 //===========================================================================
 -	script	Falseworld	-1,{
@@ -42,12 +42,7 @@ OnRequest:
 		.@out$ = callsub(S_Check, atoi(.@atcmd_parameters$[2]), .@atcmd_parameters$[3], atoi(.@atcmd_parameters$[4]), atoi(.@atcmd_parameters$[5]), atoi(.@atcmd_parameters$[6]));
 	else if (.@atcmd_parameters$[1] == "go") {
 		.@m$ = .@atcmd_parameters$[2];
-		if (compare(.@m$, "@") || .@m$ == "sec_pri")
-			.@out$ = "err|That map only opens through its own quest or NPC.";
-		else if (getmapusers(.@m$) >= 0 && (getmapflag(.@m$, MF_PVP) || getmapflag(.@m$, MF_GVG) || getmapflag(.@m$, MF_GVG_CASTLE) || getmapflag(.@m$, MF_BATTLEGROUND)))
-			.@out$ = "err|You can't warp to a PvP, WoE or battleground map.";
-		else
-			.@out$ = callsub(S_Place, .@m$, atoi(.@atcmd_parameters$[3]), atoi(.@atcmd_parameters$[4]), 0);
+		.@out$ = callsub(S_Place, .@m$, atoi(.@atcmd_parameters$[3]), atoi(.@atcmd_parameters$[4]), 0);
 		if (.@out$ == "err|There's no open cell near that place.")
 			.@out$ = "ok|" + .@m$ + "|0|0";   // warp to 0, 0 picks a random open cell
 	}
@@ -94,6 +89,8 @@ S_Place:
 		return "err|You can't warp out of this map.";
 	if (getmapflag(.@here$, MF_PVP) || getmapflag(.@here$, MF_GVG) || getmapflag(.@here$, MF_BATTLEGROUND))
 		return "err|You can't warp from a PvP, WoE or battleground map.";
+	if (compare(.@map$, "@") || .@map$ == "sec_pri")
+		return "err|That map only opens through its own quest or NPC.";
 	if (getmapusers(.@map$) < 0)
 		return getarg(3) ? "gone|" : "err|That place isn't on this server.";
 	if (getarg(3)) {
@@ -108,6 +105,8 @@ S_Place:
 		if (!.@found)
 			return "gone|";
 	}
+	if (getmapflag(.@map$, MF_PVP) || getmapflag(.@map$, MF_GVG) || getmapflag(.@map$, MF_GVG_CASTLE) || getmapflag(.@map$, MF_BATTLEGROUND))
+		return "err|You can't warp to a PvP, WoE or battleground map.";
 	if (getmapflag(.@map$, MF_NOWARPTO))
 		return "err|You can't warp to that map.";
 	if (.@x <= 0 && .@y <= 0)

@@ -27,8 +27,8 @@ export function createRewards(api) {
     const state = new Map(), ready = new Map(), heard = new Set();
     const x = { state, ready, title: () => '', error: '', data: () => x.d, d: null };
     const tell = () => { for (const f of heard) f(); };
-    const ask = async text => {
-        const r = String(await api.server.request('falseworldquests', text, { timeout: 8000 }) ?? '');
+    const ask = async (text, auto) => {
+        const r = String(await api.server.request('falseworldquests', text, { timeout: 8000, auto }) ?? '');
         if (!r.startsWith('ok')) throw new Error(r.replace(/^err\|/, '') || 'The server did not answer.');
         return r.slice(3);
     };
@@ -53,11 +53,11 @@ export function createRewards(api) {
         })());
     };
     // which of these quests (in your log) can be handed in right now
-    x.check = async (ids = mine) => {
+    x.check = async (ids = mine, auto = false) => {
         mine = ids;
         const d = await x.load(), list = [...new Set(ids.flatMap(q => d.claimsOf.get(q) || []))], ok = new Set();
         try {
-            for (let i = 0; i < list.length; i += 40) for (const n of (await ask(`ready ${list.slice(i, i + 40).join(',')}`)).split(',')) if (n) ok.add(Number(n));
+            for (let i = 0; i < list.length; i += 40) for (const n of (await ask(`ready ${list.slice(i, i + 40).join(',')}`, auto)).split(',')) if (n) ok.add(Number(n));
         } catch { return; }
         const was = JSON.stringify([...ready.keys()]);
         ready.clear();

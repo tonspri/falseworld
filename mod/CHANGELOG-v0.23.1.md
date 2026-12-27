@@ -1,3 +1,16 @@
+# v0.23.1
+- Fixed: lines like "@falseworldstock 368 count" said aloud by your character while you talk to an NPC. Falseworld's own checks now wait until the talk is over.
+- Warps, claims and other buttons pressed during a talk ask you to finish talking first.
+- When the server does not answer, repeated checks slow down, and your face in the player frame keeps trying until it loads.
+- Fixed: the Status window could lock, with every + greyed out until the game was restarted, when a map loaded while your points were being saved.
+- Fixed: a stat showed one point too many for a moment while saving.
+- Fixed: the white picture behind new items in the Inventory. They have a gold edge and dot now.
+- Fixed: the zeny box stuck out of the smallest Inventory when you carry a lot.
+- Fixed: a quest warp typed by hand could go to the jail, PvP, WoE and battleground maps. Every warp follows the same rules now.
+- Storage has its own Ammo tab again.
+- New: Status, Equipment and Inventory each have their own Compact switch (Settings, Layout and size).
+- New: item descriptions can be made wider. Drag the right edge or the corner; double-click the edge for the normal width.
+
 # v0.23.0
 - New: the Adventure Hub. 43 instances and 221 dailies in one window, with what is ready, what is resting and for how long, a warp to each NPC and the way on foot.
 - Skia Nerius stands beside it. Click a locked instance and she tells you how to unlock it and where to begin; otherwise she has a tip now and then.

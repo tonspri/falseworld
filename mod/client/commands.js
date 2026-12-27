@@ -4,6 +4,7 @@
 import { esc, ownInput, PARTS, FONT } from './kit.js';
 import { NO_CURSOR } from './cursor.js';
 import { presence } from './leave.js';
+import { TALK } from './gate.js';
 
 // One command per line: name | what it needs, if anything ([ ] = may be left out) | what it does. ! asks before it runs.
 const LIST = {
@@ -403,7 +404,7 @@ export function createCommands(api, comp) {
         const line = `@${c.name}${args ? ` ${args}` : ''}`;
         let ok = false;
         try { ok = api.server.command(line) !== false; } catch {}
-        note = ok ? `Sent ${line}` : 'Could not send it. Are you on a map?';
+        note = ok ? `Sent ${line}` : api.talking() ? TALK : 'Could not send it. Are you on a map?';
         picked = null; draw(); foot();
     }
 

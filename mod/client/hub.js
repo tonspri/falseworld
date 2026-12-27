@@ -5,6 +5,7 @@ import { parseSpr, firstMotion, compose } from './sprite.js';
 import { spriteTableFrom } from './dialog.js';
 import { loadMapNames } from './extras.js';
 import { presence } from './leave.js';
+import { resting } from './gate.js';
 
 const TABLES = '/data/luafiles514/lua%20files/datainfo/', FOLDERS = ['npc', '\xb8\xf3\xbd\xba\xc5\xcd'];   // the second: 몬스터 as CP949 bytes
 // maps the client's own name table leaves out; the names are from its map signs
@@ -43,17 +44,17 @@ export function createHub(api) {
     const list = kind => (rows && now ? rows.map((row, i) => ({ row, i, s: now.state[i], left: left(i) })).filter(e => e.row.kind === kind && e.s !== 'X') : []);
     const ready = kind => list(kind).filter(e => e.s === 'R').length;
 
-    function load(force = false) {
+    function load(force = false, auto = false) {
         if (busy) return busy;
         if (!force && now && Date.now() - asked < 5000) return Promise.resolve(now);
         busy = (async () => {
             try {
                 const [r, n] = await Promise.all([data(), loadMapNames()]);
                 names = n;
-                const got = parseHub(await api.server.request('falseworldhub', 'list', { timeout: 8000 }), r.length);
+                const got = parseHub(await api.server.request('falseworldhub', 'list', { timeout: 8000, auto }), r.length);
                 if (!got) throw new Error('unreadable');
                 now = got; asked = Date.now(); problem = '';
-            } catch (e) { console.warn('Falseworld hub:', e?.message || e); problem = 'The server did not answer. The hub needs the mod applied on the server (Apply & restart).'; }
+            } catch (e) { if (!resting(e)) { console.warn('Falseworld hub:', e?.message || e); problem = 'The server did not answer. The hub needs the mod applied on the server (Apply & restart).'; } }
             busy = null;
             for (const f of listeners) f(summary());
             return now;
@@ -103,7 +104,7 @@ export function createHub(api) {
     const tick = setInterval(() => {
         if (!inGame) return;
         const age = Date.now() - asked;
-        if (!now ? problem : (age > 5000 && [...now.left.keys()].some(i => now.state[i] === 'W' && now.left.get(i) && !left(i))) || age > (watched() ? OLD : 5 * OLD)) return void load(true);
+        if (!now ? problem : (age > 5000 && [...now.left.keys()].some(i => now.state[i] === 'W' && now.left.get(i) && !left(i))) || age > (watched() ? OLD : 5 * OLD)) return void load(true, true);
         for (const f of listeners) f(summary());
     }, 30000);
     // each character has its own answer

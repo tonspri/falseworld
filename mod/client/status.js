@@ -138,7 +138,7 @@ export function createStatus(api, comp) {
     document.body.append(host);
     const $ = s => root.querySelector(s);
     const plan = Object.fromEntries(STATS.map(k => [k, 0]));
-    let src = null, sheet = null, observer = null, saving = false;
+    let src = null, sheet = null, observer = null, goal = null;   // goal: while saving, the value each stat is on its way to
 
     const read = () => {
         const r = src.root, t = s => r.querySelector(s)?.textContent.trim() ?? '';
@@ -153,7 +153,9 @@ export function createStatus(api, comp) {
 
     function paint() {
         if (!src) return;
-        const d = read();
+        const d = read(), saving = !!goal;
+        // the points still to press follow from what the server has answered, so no point ever counts twice
+        if (goal) for (const k of STATS) plan[k] = Math.max(0, goal[k] - d.v[k].base);
         let left = d.points;
         for (const k of STATS) left -= planCost(d.v[k].base, plan[k]);
         $('.points').textContent = left;
@@ -207,7 +209,7 @@ export function createStatus(api, comp) {
         const open = src.host.style.display !== 'none' && !embedded(src);
         src.host.classList.toggle('fw-hide', open);
         if (open && host.style.display === 'none') { host.style.display = ''; paint(); }
-        else if (!open && host.style.display !== 'none') { host.style.display = 'none'; reset(); }
+        else if (!open && host.style.display !== 'none') { host.style.display = 'none'; if (!goal) reset(); }   // a save goes on behind a closed window
         else if (open) paint();
     }
     function attach(c) {
@@ -230,16 +232,21 @@ export function createStatus(api, comp) {
         if (e.target.closest('.plus') && k) { plan[k]++; paint(); }
         else if (e.target.closest('.minus') && k) { plan[k] = Math.max(0, plan[k] - 1); paint(); }
         else if (e.target.closest('.reset')) reset();
-        else if (e.target.closest('.x')) { if (src) src.host.style.display = 'none'; sync(); host.style.display = 'none'; reset(); }
-        else if (e.target.closest('.save') && src) {
-            saving = true; paint();
-            for (const s of STATS) for (; plan[s] > 0; plan[s]--) {
-                src.root.querySelector(`.up .${s}`)?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-                await new Promise(r => setTimeout(r, 150)); // one point per answer from the server
-            }
-            saving = false; paint();
-        }
+        else if (e.target.closest('.x')) { if (src) src.host.style.display = 'none'; sync(); host.style.display = 'none'; if (!goal) reset(); }
+        else if (e.target.closest('.save') && src && !goal) save();
     });
+    // One point per answer from the server. A map load or a relog takes the game's window away: the save ends there.
+    async function save() {
+        const d = read(), mine = goal = Object.fromEntries(STATS.map(k => [k, d.v[k].base + plan[k]]));
+        paint();
+        for (const s of STATS) while (goal === mine && plan[s] > 0) {
+            const left = plan[s];
+            src.root.querySelector(`.up .${s}`)?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+            for (let t = 0; t < 60 && goal === mine && plan[s] === left; t++) { await new Promise(r => setTimeout(r, 50)); if (goal === mine) paint(); }
+            if (plan[s] === left) break;   // refused, or no answer in 3 seconds
+        }
+        if (goal === mine) { goal = null; reset(); }
+    }
     // tooltips
     root.addEventListener('mouseover', e => {
         const t = e.target.closest('[data-tip]'), tip = $('.tip');
@@ -283,7 +290,7 @@ export function createStatus(api, comp) {
     for (const ev of ['mousedown', 'pointerdown', 'wheel', 'contextmenu']) host.addEventListener(ev, e => e.stopPropagation());
 
     const offAppend = api.on('ui:append', attach);
-    const offRemove = api.on('ui:remove', c => { if (c === src) { observer?.disconnect(); src = null; host.style.display = 'none'; } });
+    const offRemove = api.on('ui:remove', c => { if (c === src) { observer?.disconnect(); src = goal = null; for (const k of STATS) plan[k] = 0; host.style.display = 'none'; } });
     attach(comp('WinStatsV2', 'WinStatsV1', 'WinStats'));
     return () => {
         offAppend(); offRemove(); observer?.disconnect();

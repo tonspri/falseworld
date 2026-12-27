@@ -6,6 +6,7 @@
 
 import { NO_CURSOR } from './cursor.js';
 import { presence } from './leave.js';
+import { resting } from './gate.js';
 export const HEAD = 2.9; // how far above the ground the pill sits (world units, about a character's height)
 
 // "ok;Name,x,y[,class];..." -> [{ name, x, y, cls }] (cls 0 when the server sent none)
@@ -91,9 +92,9 @@ export function createNames(api, { pills: allowed = true } = {}) {
     async function load(tries = 4) {
         const ask = ++mine;
         try {
-            const text = await api.server.request('falseworldnpcs', 'list', { timeout: 5000 });
+            const text = await api.server.request('falseworldnpcs', 'list', { timeout: 5000, auto: true });
             if (ask === mine) { at = me; setList(parseNpcs(text)); }
-        } catch { if (tries > 1 && ask === mine) timer = setTimeout(() => load(tries - 1), 2000); }
+        } catch (e) { if (ask === mine && (tries > 1 || resting(e))) timer = setTimeout(() => load(resting(e) ? tries : tries - 1), resting(e) ? 5000 : 2000); }
     }
     function render(stage, ctx) {
         if (ctx?.player) me = [ctx.player[0], ctx.player[1]];

@@ -43,9 +43,9 @@ const kindOf = name => name === 'InventoryV3' ? 'Inventory' : name === 'Storage'
     : /^Equipment(V\d)?$/.test(name) ? 'Equipment' : /^SkillList(V\d)?$/.test(name) ? 'SkillList' : null;
 
 export function createSizes(api, { bags = true, own = null } = {}) {
-    const small = kind => kind === 'Inventory' && !!own?.get('compact');   // compact windows keep a size of their own
+    const small = kind => kind === 'Inventory' && !!own?.get('compactInventory');   // compact windows keep a size of their own
     const keyOf = kind => (small(kind) ? 'InventoryCompact' : kind), least = kind => (small(kind) ? 302 : 400), puts = new Map();
-    own?.on('compact', () => { for (const put of puts.values()) put(); });
+    own?.on('compactInventory', () => { for (const put of puts.values()) put(); });
     const saved = { ...api.preferences.get(PREF, {}) };
     const save = () => { try { api.preferences.set(PREF, saved); } catch {} };
     const scale = api.ui?.scale;

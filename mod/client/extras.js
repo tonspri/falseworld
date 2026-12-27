@@ -189,7 +189,7 @@ export function createExtras(api, comp, opts) {
         document.body.append(host);
         let inGame = false, busy = false, skip = 0, fails = 0;
         const tick = async () => {
-            if (!inGame || busy || document.hidden || skip-- > 0) return;
+            if (!inGame || busy || document.hidden || api.talking() || skip-- > 0) return;
             skip = 0; busy = true;
             const t0 = performance.now();
             try {

@@ -44,7 +44,7 @@ Current, Starlight, White Guild, Traveller's Journal, Valhalla and Classic. Swit
 
 ## Make the screen yours
 
-Press Esc and pick Edit layout: drag a box to move a piece, or its gold corner to resize it. Settings, Layout and size, also has a Skill bar size slider and compact windows.
+Press Esc and pick Edit layout: drag a box to move a piece, or its gold corner to resize it. Settings, Layout and size, also has a Skill bar size slider, and a Compact switch each for Status, Equipment and Inventory. Item descriptions get wider when you drag their right edge.
 
 <img src="docs/howto-resize.gif" width="720" alt="Edit layout: the player info is resized by its corner, reset with a double-click, then the skill bar is made larger">
 
@@ -64,7 +64,7 @@ Press Esc and pick Edit layout: drag a box to move a piece, or its gold corner t
 
 ## And more
 
-There's more: Inventory, Status with a points preview, Skills, Party, chat channels, an Auction house over every open shop, a World Map you can warp from, layout presets and character select. The [full guide](mod/README-v0.23.0.md) covers each window.
+There's more: Inventory, Status with a points preview, Skills, Party, chat channels, an Auction house over every open shop, a World Map you can warp from, layout presets and character select. The [full guide](mod/README-v0.23.1.md) covers each window.
 
 ## Install
 
@@ -79,7 +79,7 @@ Needs app 1.7.4 or newer. It works on a normal player account.
 - The Adventure Hub is made for renewal.
 - Tested in play on renewal. Pre-renewal is allowed but hasn't been played.
 - [Dynamic Item Info](https://github.com/tonspri/dynamic-item-info) restyles some of the same windows. From v0.8.1 it steps aside by itself while Falseworld is on. With an older version, update it or turn one of the two off.
-- More in the [guide](mod/README-v0.23.0.md#known-limits).
+- More in the [guide](mod/README-v0.23.1.md#known-limits).
 
 ## Support
 
