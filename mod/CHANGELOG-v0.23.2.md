@@ -1,3 +1,8 @@
+# v0.23.2
+- Fixed: the game froze or stuttered when an NPC changed its text, worse the longer you played. Each line added the dialogue box's styles once more; they are added once now. Thanks to wacko, who found the cause.
+- Fixed: the NPC's name and picture could blink or vanish when a page had more than one line.
+- Fixed: the text on shop signs above players was white on white in the lighter looks. It reads in every look now. Thanks to buZZd22 and Zaphonia.
+
 # v0.23.1
 - Fixed: lines like "@falseworldstock 368 count" said aloud by your character while you talk to an NPC. Falseworld's own checks now wait until the talk is over.
 - Warps, claims and other buttons pressed during a talk ask you to finish talking first.

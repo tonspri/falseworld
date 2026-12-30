@@ -151,7 +151,7 @@ export function createExtras(api, comp, opts) {
     };
     const skin = { NpcBox: opts.npc && NPC_CSS, NpcMenu: opts.npc && NPC_CSS, Escape: opts.escape && ESC_CSS, MiniMapV2: opts.minimap && MINI_CSS,
         ChatBoxSettings: opts.npc && CHATSET_CSS, Emoticons: opts.npc && EMOTE_CSS };
-    const done = new Set();
+    const done = new Set();   // shadow roots: the game hands out a new object on every append of the same window
     let map = '';
     const label = async c => {
         if (!opts.minimap || c?.name !== 'MiniMapV2' || !map) return;
@@ -161,13 +161,11 @@ export function createExtras(api, comp, opts) {
         el.textContent = title;
     };
     const apply = c => {
-        if (!c || done.has(c) || !skin[c.name]) return;
-        done.add(c);
-        adopt(c, skin[c.name]);
+        if (!c?.root || !skin[c.name]) return;
+        if (!done.has(c.root)) { done.add(c.root); adopt(c, skin[c.name]); }
         label(c);
     };
     offs.push(api.on('ui:append', apply));
-    offs.push(api.on('ui:remove', c => done.delete(c)));
     offs.push(api.on('map:enter', e => { map = String(e?.name || '').replace(/\.(gat|rsw)$/i, '').toLowerCase(); label(comp('MiniMapV2')); }));
     for (const c of api.components.current()) apply(c);
 
@@ -210,6 +208,6 @@ export function createExtras(api, comp, opts) {
     return () => {
         for (const off of offs.reverse()) off();
         for (const [c, sheet] of adopted) c.root.adoptedStyleSheets = c.root.adoptedStyleSheets.filter(s => s !== sheet);
-        for (const c of done) c.root.querySelector('.fw-mapname')?.remove();
+        for (const root of done) root.querySelector('.fw-mapname')?.remove();
     };
 }

@@ -82,7 +82,7 @@ tr.planned .well { border-color: var(--fw-wl-e8b84bb3, rgba(232,184,75,.7)); col
 .cost { color: var(--fw-wt-7d8390, #7d8390); width: 26px; }
 .step { width: 20px; height: 20px; border-radius: 3px; color: var(--fw-wt-c9ccd3, #c9ccd3); font-size: 14px; line-height: 20px; }
 .step:hover:not(:disabled) { background: var(--fw-wb-ffffff14, rgba(255,255,255,.08)); color: var(--fw-wt-ffffff, #fff); }
-.step:disabled { color: var(--fw-wt-4a4e59, #4a4e59); cursor: default; }
+.step:disabled { color: var(--fw-wt-8a8f9c, #8a8f9c); opacity: .4; cursor: default; }
 svg { display: block; margin: 8px auto 0; }
 .foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; font-size: 11px; color: var(--fw-wt-7d8390, #7d8390); }
 .foot .note { flex: 1; }
@@ -138,7 +138,7 @@ export function createStatus(api, comp) {
     document.body.append(host);
     const $ = s => root.querySelector(s);
     const plan = Object.fromEntries(STATS.map(k => [k, 0]));
-    let src = null, sheet = null, observer = null, goal = null;   // goal: while saving, the value each stat is on its way to
+    let src = null, observer = null, goal = null;   // goal: while saving, the value each stat is on its way to
 
     const read = () => {
         const r = src.root, t = s => r.querySelector(s)?.textContent.trim() ?? '';
@@ -212,13 +212,13 @@ export function createStatus(api, comp) {
         else if (!open && host.style.display !== 'none') { host.style.display = 'none'; if (!goal) reset(); }   // a save goes on behind a closed window
         else if (open) paint();
     }
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(':host(.fw-hide) { opacity: 0 !important; pointer-events: none !important; }');
     function attach(c) {
         if (!c || !/^WinStats/.test(c.name) || src === c) return;
         observer?.disconnect();
         src = c;
-        sheet = new CSSStyleSheet();
-        sheet.replaceSync(':host(.fw-hide) { opacity: 0 !important; pointer-events: none !important; }');
-        c.root.adoptedStyleSheets = [...c.root.adoptedStyleSheets, sheet];
+        if (!c.root.adoptedStyleSheets.includes(sheet)) c.root.adoptedStyleSheets = [...c.root.adoptedStyleSheets, sheet];   // every append is a new c, the same root
         let busy = false;
         observer = new MutationObserver(() => { if (busy) return; busy = true; queueMicrotask(() => { busy = false; sync(); }); });
         observer.observe(c.root, { subtree: true, childList: true, characterData: true });
@@ -290,7 +290,7 @@ export function createStatus(api, comp) {
     for (const ev of ['mousedown', 'pointerdown', 'wheel', 'contextmenu']) host.addEventListener(ev, e => e.stopPropagation());
 
     const offAppend = api.on('ui:append', attach);
-    const offRemove = api.on('ui:remove', c => { if (c === src) { observer?.disconnect(); src = goal = null; for (const k of STATS) plan[k] = 0; host.style.display = 'none'; } });
+    const offRemove = api.on('ui:remove', c => { if (src && c.root === src.root) { observer?.disconnect(); src = goal = null; for (const k of STATS) plan[k] = 0; host.style.display = 'none'; } });
     attach(comp('WinStatsV2', 'WinStatsV1', 'WinStats'));
     return () => {
         offAppend(); offRemove(); observer?.disconnect();

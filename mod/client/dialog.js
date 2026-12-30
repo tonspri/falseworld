@@ -99,10 +99,10 @@ export function createDialog(api, comp, names) {
     const sprites = () => (table ||= Promise.all(['npcidentity.lub', 'jobname.lub'].map(f => fetch(TABLES + f).then(r => (r.ok ? r.arrayBuffer() : new ArrayBuffer(0))).catch(() => new ArrayBuffer(0)))).then(([a, b]) => spriteTableFrom(a, b)));
     // The NPC you talk to: the game keeps the clicked entity as its focus until mouse-up, so read it just before.
     // Monster classes count only when an NPC here really wears one: the focus may be the monster you are fighting.
-    let clicked = null, talkCls, open = false, last = null;   // last: { name, cls } of the last face drawn
+    let clicked = null, talkCls, talkName = '', open = false, last = null;   // last: { name, cls } of the last face drawn
     const clearFace = () => { const a = $('.fw-face-art'); a?.getContext('2d').clearRect(0, 0, a.width, a.height); $('#NpcBox')?.classList.remove('fw-face'); };
     // a new conversation: forget the last NPC's face, name and class
-    const reset = () => { talkCls = undefined; name = ''; drawn = ''; tries = 0; clearTimeout(retry); clearFace(); if ($('.fw-tab')) $('.fw-tab').textContent = ''; };
+    const reset = () => { talkCls = undefined; talkName = name = ''; drawn = ''; tries = 0; clearTimeout(retry); clearFace(); if ($('.fw-tab')) $('.fw-tab').textContent = ''; };
     const isNpc = c => (c > 45 && c < 1000) || (c >= 10001 && c < 19999) || (c > 22300 && c < 22313);
     const onUp = () => {
         if (open) return;   // clicks inside a conversation are not a new NPC
@@ -115,9 +115,9 @@ export function createDialog(api, comp, names) {
     const $ = s => box?.root.querySelector(s);
 
     async function portrait(npcName) {
-        // whom you clicked, else who here has this name, else the same one as a moment ago (a script that opens its
-        // next page as a new conversation)
-        const npc = talkCls != null ? { cls: talkCls } : (names?.find(npcName) || (last && npcName && last.name === npcName ? last : null));
+        // whom you clicked while the first name of the talk speaks (another NPC may join in on a later page), else who
+        // here has this name, else the same one as a moment ago (a script that opens its next page as a new conversation)
+        const npc = talkCls != null && npcName === talkName ? { cls: talkCls } : (names?.find(npcName) || (last && npcName && last.name === npcName ? last : null));
         const art = $('.fw-face-art');
         if (!npc?.cls || !art) {
             $('#NpcBox')?.classList.remove('fw-face'); drawn = '';
@@ -163,7 +163,7 @@ export function createDialog(api, comp, names) {
         if (!open) { open = true; reset(); talkCls = clicked && !clicked.used && Date.now() - clicked.at < 20000 ? clicked.cls : null; if (clicked) clicked.used = true; }
         for (const line of box.root.querySelectorAll('.content > div')) {
             const n = nameLine(line.textContent);
-            if (n && !line.classList.contains('fw-name-line')) { line.classList.add('fw-name-line'); name = n; }
+            if (n && !line.classList.contains('fw-name-line')) { line.classList.add('fw-name-line'); if (n !== name) tries = 0; name = n; talkName ||= n; }
         }
         const tab = $('.fw-tab');
         if (tab && tab.textContent !== name) tab.textContent = name;
@@ -182,7 +182,9 @@ export function createDialog(api, comp, names) {
     }
 
     function attachBox(c) {
-        if (c?.name !== 'NpcBox' || c === box) return;
+        if (c?.name !== 'NpcBox') return;
+        // the game appends the box again for every line of text, each time as a new object: only the root stays the same
+        if (c.root === box?.root) return update();
         observer?.disconnect();
         box = c;
         open = false;
@@ -199,7 +201,8 @@ export function createDialog(api, comp, names) {
         update();
     }
     function attachMenu(c) {
-        if (c?.name !== 'NpcMenu' || c === menu) return;
+        if (c?.name !== 'NpcMenu') return;
+        if (c.root === menu?.root) return dock();
         menuObserver?.disconnect();
         menu = c;
         adopt(c, MENU_CSS);

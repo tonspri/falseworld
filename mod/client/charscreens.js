@@ -372,6 +372,7 @@ export function createCharScreens(api, own) {
     // Back: the game asks "quit?" (message 17) and its OK goes to the login screen, not out of the game.
     // We press that OK ourselves, so Back just goes to the login screen.
     let autoOk = 0;
+    const front = new CSSStyleSheet(); front.replaceSync(':host { z-index: 9800 !important; }');
     const pressOk = c => { const ok = c?.root?.querySelector('.btns > button'); if (ok) ok.click(); return !!ok; };
     const back = v => {
         autoOk = Date.now();
@@ -386,8 +387,7 @@ export function createCharScreens(api, own) {
             popups.add(c.host);
             if (c.name === 'WinPrompt' && Date.now() - autoOk < 1500) { autoOk = 0; c.host.style.visibility = 'hidden'; queueMicrotask(() => pressOk(c)); return; }
             // a :host !important rule from inside beats the inline z-index the game sets on focus
-            const sheet = new CSSStyleSheet(); sheet.replaceSync(':host { z-index: 9800 !important; }');
-            c.root.adoptedStyleSheets = [...c.root.adoptedStyleSheets, sheet];
+            if (!c.root.adoptedStyleSheets.includes(front)) c.root.adoptedStyleSheets = [...c.root.adoptedStyleSheets, front];
         }),
         api.on('ui:remove', c => popups.delete(c.host)),
     ];

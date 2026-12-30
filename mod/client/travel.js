@@ -197,7 +197,7 @@ export function createTravel(api, comp, loadNames, { mapSize, onPicture }) {
     host.style.display = 'none';
     document.body.append(host);
     const $ = s => root.querySelector(s);
-    let menu = null, observer = null, sheet = null, current = [], chosen = null, names = null;
+    let menu = null, observer = null, current = [], chosen = null, names = null;
 
     const pressOption = i => {
         const div = menu?.root.querySelector(`.content div[data-index="${i}"]`);
@@ -274,13 +274,13 @@ export function createTravel(api, comp, loadNames, { mapSize, onPicture }) {
     });
     for (const ev of ['mousedown', 'pointerdown', 'wheel', 'contextmenu']) host.addEventListener(ev, e => e.stopPropagation());
 
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(':host(.fw-travel) { opacity: 0 !important; pointer-events: none !important; }');
     function attach(c) {
         if (c?.name !== 'NpcMenu' || c === menu) return;
         observer?.disconnect();
         menu = c;
-        sheet = new CSSStyleSheet();
-        sheet.replaceSync(':host(.fw-travel) { opacity: 0 !important; pointer-events: none !important; }');
-        c.root.adoptedStyleSheets = [...c.root.adoptedStyleSheets, sheet];
+        if (!c.root.adoptedStyleSheets.includes(sheet)) c.root.adoptedStyleSheets = [...c.root.adoptedStyleSheets, sheet];   // every append is a new c, the same root
         let busy = false;
         observer = new MutationObserver(() => { if (busy) return; busy = true; queueMicrotask(() => { busy = false; check(); }); });
         observer.observe(c.root, { subtree: true, childList: true });
@@ -288,7 +288,7 @@ export function createTravel(api, comp, loadNames, { mapSize, onPicture }) {
         check();
     }
     const offAppend = api.on('ui:append', attach);
-    const offRemove = api.on('ui:remove', c => { if (c === menu) close(); });
+    const offRemove = api.on('ui:remove', c => { if (menu && c.root === menu.root) close(); });
     attach(comp('NpcMenu'));
     return () => {
         offAppend(); offRemove(); observer?.disconnect();

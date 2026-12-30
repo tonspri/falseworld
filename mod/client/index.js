@@ -299,7 +299,7 @@ export default function falseworld(params = {}, api) {
 // ---- The minimap, larger: the client draws it at 128 px; we zoom the window and give its canvas more pixels so
 // the zoomed map stays sharp (the client's drawing is scaled by the canvas transform).
 function minimap(own, api, comp) {
-    const done = new Set();
+    const done = new Map();   // shadow root -> the latest object of its window
     function apply(c) {
         if (!c || !/^MiniMap/.test(c.name)) return;
         const canvas = c.root.querySelector('canvas');
@@ -313,7 +313,7 @@ function minimap(own, api, comp) {
             canvas.style.width = canvas.style.height = '128px';
             canvas.getContext('2d').setTransform(k, 0, 0, k, 0, 0);
         }
-        done.add(c);
+        done.set(c.root, c);
     }
     const reset = c => {
         c.host.style.removeProperty('zoom'); c.host.style.removeProperty('--fw-zoom');
@@ -321,12 +321,12 @@ function minimap(own, api, comp) {
         if (canvas && canvas.width !== 128) { canvas.width = canvas.height = 128; canvas.style.removeProperty('width'); canvas.style.removeProperty('height'); }
     };
     const offAppend = api.on('ui:append', apply);
-    const offRemove = api.on('ui:remove', c => done.delete(c));
-    const resize = () => { for (const c of done) apply(c); };
+    const offRemove = api.on('ui:remove', c => done.delete(c.root));
+    const resize = () => { for (const c of done.values()) apply(c); };
     window.addEventListener('resize', resize);
     own.on('minimap', resize);
     apply(comp('MiniMapV2', 'MiniMap'));
-    return () => { offAppend(); offRemove(); window.removeEventListener('resize', resize); for (const c of done) reset(c); };
+    return () => { offAppend(); offRemove(); window.removeEventListener('resize', resize); for (const c of done.values()) reset(c); };
 }
 
 function tracker(params, api, comp, mapNames, ways, ready, { rewards, nav, hub }) {

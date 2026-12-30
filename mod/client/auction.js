@@ -117,8 +117,9 @@ const HTML = `<header><h3>Auction house</h3><span class="fw-g"></span><span clas
 <footer><small class="fw-dim">Each row is every copy of that item for sale. Open one to see all its listings.</small><span class="pg"><button class="fw-b prev">Prev</button><b class="page">1 / 1</b><button class="fw-b next">Next</button></span></footer><div class="card" hidden></div>`;
 const PAGE = 40;
 
+// hsl(), not hex: the build would turn a dark hex text colour into the look's text-on-accent colour (white on this white box).
 const SIGN = `.EntityRoom.fw-sign { width: auto !important; max-width: 220px; padding: 0 !important; background: none !important; }
-.EntityRoom.fw-sign button { gap: 6px; height: 24px; padding: 0 10px 0 6px !important; background: var(--fw-wb-ffffff, #fff) !important; border: 1px solid var(--fw-wl-d5d8dc, #d5d8dc) !important; border-radius: 6px !important; box-shadow: 0 2px 6px var(--fw-ws-00000059, rgba(0,0,0,.35)); color: var(--fw-wt-1d2025, #1d2025); font: 600 12px var(--fw-font, "Segoe UI"), sans-serif; }
+.EntityRoom.fw-sign button { gap: 6px; height: 24px; padding: 0 10px 0 6px !important; background: var(--fw-wb-ffffff, #fff) !important; border: 1px solid var(--fw-wl-d5d8dc, #d5d8dc) !important; border-radius: 6px !important; box-shadow: 0 2px 6px var(--fw-ws-00000059, rgba(0,0,0,.35)); color: hsl(217.5 12.1% 12.9%); font: 600 12px var(--fw-font, "Segoe UI"), sans-serif; }
 .EntityRoom.fw-sign button::after { border-width: 0 6px 12px 6px !important; bottom: -7px !important; margin-left: -6px !important; transform: rotate(200deg) !important; }
 .EntityRoom.fw-sign .image { display: none; } .EntityRoom.fw-sign .fw-bag { width: 16px; height: 16px; flex: none; }`;
 const BAG = '<svg class="fw-bag" viewBox="0 0 16 16"><path fill="#e7a35a" d="M5 3.5 4 1.5h8l-1 2c2.6 1.4 4 4.2 4 6.7 0 3-2.3 4.3-7 4.3s-7-1.3-7-4.3c0-2.5 1.4-5.3 4-6.7Z"/><path fill="#7a4a1d" d="M5 3.5h6v1H5z"/><text x="8" y="12" font-size="6" text-anchor="middle" fill="#7a4a1d" font-family="Segoe UI" font-weight="700">z</text></svg>';
