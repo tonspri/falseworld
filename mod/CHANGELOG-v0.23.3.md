@@ -1,3 +1,6 @@
+# v0.23.3
+- Fixed: the whole game could jump up and leave the lower half of the screen black, for example when you opened the Navigation window in a town full of shops. Thanks to buZZd22 for the video.
+
 # v0.23.2
 - Fixed: the game froze or stuttered when an NPC changed its text, worse the longer you played. Each line added the dialogue box's styles once more; they are added once now. Thanks to wacko, who found the cause.
 - Fixed: the NPC's name and picture could blink or vanish when a page had more than one line.

@@ -220,6 +220,12 @@ export default function falseworld(params = {}, api) {
     api = gate.api;   // from here on nothing reaches the server while you talk to an NPC
     const comp = (...names) => api.components.current().find(c => names.includes(c.name)) || null;
     const offs = [gate.dispose];
+    // The game's page is only "hidden" overflow: anything focused past an edge (shop signs reach there) scrolls the whole game
+    // away and leaves black behind. "clip" never scrolls.
+    const still = document.createElement('style');
+    still.textContent = 'body { overflow: clip !important; }';
+    document.head.append(still);
+    offs.push(() => still.remove());
     const pct = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : d);
     const hex = String(params.route_color || '').match(/^#?([0-9a-f]{6})$/i)?.[1] || 'f6e27a';
     // the settings you change in the game (Settings window); they start from the mod manager's values

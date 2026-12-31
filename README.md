@@ -64,7 +64,7 @@ Press Esc and pick Edit layout: drag a box to move a piece, or its gold corner t
 
 ## And more
 
-There's more: Inventory, Status with a points preview, Skills, Party, chat channels, an Auction house over every open shop, a World Map you can warp from, layout presets and character select. The [full guide](mod/README-v0.23.2.md) covers each window.
+There's more: Inventory, Status with a points preview, Skills, Party, chat channels, an Auction house over every open shop, a World Map you can warp from, layout presets and character select. The [full guide](mod/README-v0.23.3.md) covers each window.
 
 ## Install
 
@@ -79,7 +79,7 @@ Needs app 1.7.4 or newer. It works on a normal player account.
 - The Adventure Hub is made for renewal.
 - Tested in play on renewal. Pre-renewal is allowed but hasn't been played.
 - [Dynamic Item Info](https://github.com/tonspri/dynamic-item-info) restyles some of the same windows. From v0.8.1 it steps aside by itself while Falseworld is on. With an older version, update it or turn one of the two off.
-- More in the [guide](mod/README-v0.23.2.md#known-limits).
+- More in the [guide](mod/README-v0.23.3.md#known-limits).
 
 ## Support
 
